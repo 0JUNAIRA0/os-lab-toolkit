@@ -1,0 +1,79 @@
+
+========================================================================
+                OS Lab Toolkit - Benchmark Verification
+========================================================================
+
+>> Test Case 1: CPU Scheduling (FCFS vs Round Robin, Q=3)
+  [PASS] FCFS completion times
+  [PASS] FCFS waiting times
+  [PASS] FCFS avg TAT / avg WT
+  [PASS] RR completion times
+  [PASS] RR turnaround times
+  [PASS] RR waiting times
+  [PASS] RR avg TAT / avg WT
+
+>> Extra CPU cases (arrivals, idle gaps, preemption)
+  [PASS] SJF-NP CT (Silberschatz 0/8,1/4,2/9,3/5)
+  [PASS] SRTF avg WT = 6.50
+  [PASS] Priority-NP CT
+  [PASS] Priority-P CT
+  [PASS] FCFS with idle gaps: Gantt labels
+  [PASS] FCFS with idle gaps: CT
+
+>> Test Case 2: Memory Allocation (blocks 100 500 200 300 600)
+  [PASS] First Fit blocks (B2,B5,B2,--)
+  [PASS] First Fit: P3 placed in B2 with 288 KB available
+  [PASS] Best Fit blocks (B4,B2,B3,B5)
+  [PASS] Worst Fit blocks (B5,B2,B5,--)
+  [PASS] Worst Fit: P3 placed in B5 with 388 KB available
+  [PASS] Worst Fit total free memory
+
+>> Test Case 3: Page Replacement (f=3, 7 0 1 2 0 3 0 4 2 3 0 3 2)
+  [PASS] FIFO faults/hits = 10/3
+  [PASS] FIFO fault ratio 0.77, hit ratio 0.23
+  [PASS] LRU faults/hits = 9/4
+  [PASS] LRU fault ratio 0.69
+  [PASS] Optimal faults/hits = 7/6
+  [PASS] Optimal hit ratio 0.46
+  [PASS] Belady's anomaly: FIFO 3 frames=9, 4 frames=10
+
+>> Module 4: MFT / MVT
+  [PASS] MFT partitions = 4, leftover = 0
+  [PASS] MFT allocation (P3 too large, P6 no free partition)
+  [PASS] MFT internal fragmentation = 170 KB
+  [PASS] MVT: release P1,P2 coalesces into one 500 KB hole
+  [PASS] MVT external fragmentation detected (250 free but holes 200+50)
+  [PASS] MVT after compaction the request fits
+
+>> Test Case 4: Deadlock Detection (RAG)
+  [PASS] Deadlock scenario -> cycle found
+  [PASS] Cycle path
+  [PASS] Deadlocked processes
+  [PASS] Safe scenario (P2 -> R1 removed) -> no cycle
+  [PASS] Banker's safe sequence (Silberschatz)
+
+>> Module 6: Semaphores
+  [PASS] Binary: final S=1, nobody blocked
+  [PASS] Binary: queue after 3rd wait
+  [PASS] Counting S=2: C,D block, A's V wakes C
+  [PASS] Producer-Consumer final state
+
+>> Module 7 (advanced): Disk scheduling (head 53, 98 183 37 122 14 124 65 67)
+  [PASS] FCFS movement 640
+  [PASS] SSTF movement 236
+  [PASS] SCAN (up) movement 331
+  [PASS] LOOK (up) movement 299
+  [PASS] C-LOOK (up) movement 322
+
+>> End-to-end menu sessions and input sanitisation
+  [PASS] Invalid menu input re-prompts (abc, -5, 0)
+  [PASS] FCFS run through menu shows avg TAT 12.75
+  [PASS] Manual CPU entry rejects 'x' and negative/zero burst
+  [PASS] All modules reachable end-to-end
+  [PASS] Deadlock reported via menu
+  [PASS] Exhausted input ends the program cleanly (exit 0, no hang)
+  [PASS] History log records every simulation
+
+========================================================================
+  ALL 53 CHECKS PASSED
+========================================================================
