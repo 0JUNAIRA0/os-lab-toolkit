@@ -65,15 +65,46 @@
   [PASS] LOOK (up) movement 299
   [PASS] C-LOOK (up) movement 322
 
+>> Learning features v2.1: step mode, formulas, rankings, practice, Markdown
+  [PASS] Same seed gives the same random workload
+  [PASS] Step mode SJF: first pick is P2 (burst 3), runs to t=3
+  [PASS] Step mode Round Robin: P1 runs 0..3 then queues again
+  [PASS] Step mode is silent when switched off
+  [PASS] Worked formula for P1 waiting time
+  [PASS] Worked formula for average waiting time
+  [PASS] Formulas can be switched off
+  [PASS] Step mode FIFO: reference 4 evicts the oldest page 7
+  [PASS] Page fault ratio formula F/k
+  [PASS] Page ranking puts Optimal first with 7 faults
+  [PASS] Step mode First Fit: P1 (212 KB) goes to B2
+  [PASS] CPU ranking: SJF first with avg WT 6.25
+  [PASS] Practice memory: stated answer matches the worked solution (10 seeds)
+  [PASS] Compare All prints no shell errors (decimal averages in the bar chart)
+  [PASS] Practice accepts 6.5 for 6.50
+  [PASS] Practice rejects 7 for 6.50
+  [PASS] Practice: non-number re-prompts, then 6.5 is correct
+  [PASS] Practice: exactly one rejection message
+  [PASS] Practice: wrong answer detected
+  [PASS] Practice mode does not write to the history log
+  [PASS] Markdown export: section heading
+  [PASS] Markdown export: table header and separator
+  [PASS] Markdown export: separator row has 7 columns
+  [PASS] Markdown export: code fences are balanced
+  [PASS] CLI --to-markdown prints the same heading
+
 >> End-to-end menu sessions and input sanitisation
   [PASS] Invalid menu input re-prompts (abc, -5, 0)
   [PASS] FCFS run through menu shows avg TAT 12.75
   [PASS] Manual CPU entry rejects 'x' and negative/zero burst
   [PASS] All modules reachable end-to-end
   [PASS] Deadlock reported via menu
+  [PASS] Learning settings toggle step mode ON
+  [PASS] Practice session via menu scores one question
+  [PASS] Practice session shows a worked solution
+  [PASS] Practice session leaves history untouched
   [PASS] Exhausted input ends the program cleanly (exit 0, no hang)
   [PASS] History log records every simulation
 
 ========================================================================
-  ALL 53 CHECKS PASSED
+  ALL 82 CHECKS PASSED
 ========================================================================

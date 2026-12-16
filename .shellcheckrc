@@ -1,0 +1,4 @@
+# Intentional patterns in this project: numeric strings are split into arrays on
+# purpose, and arrays/globals are shared between sourced files.
+external-sources=true
+disable=SC1090,SC1091,SC2034,SC2154,SC2155,SC2178,SC2128,SC2206,SC2207

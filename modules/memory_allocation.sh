@@ -23,6 +23,7 @@ mem_allocate() {
     local algo="$1" i j sel last=0
     MEM_REM=("${MEM_BLOCKS[@]}"); MEM_ALLOC=(); MEM_REM_BEFORE=()
     local m=${#MEM_BLOCKS[@]}
+    step_begin "${MEM_ALGOS[algo]}"
     for i in "${!MEM_PROCS[@]}"; do
         local s=${MEM_PROCS[i]}; sel=-1
         case $algo in
@@ -35,9 +36,18 @@ mem_allocate() {
                    j=$(( (last + k) % m )); (( MEM_REM[j] >= s )) && { sel=$j; last=$j; break; }; done ;;
         esac
         MEM_ALLOC[i]=$sel
+        if step_on; then
+            local fits="" b
+            for (( b = 0; b < m; b++ )); do (( MEM_REM[b] >= s )) && fits+="B$((b+1))(${MEM_REM[b]}) "; done
+            local rule; case $algo in 0) rule="the first block in order that fits";; 1) rule="the smallest block that fits (least waste)";;
+                2) rule="the largest block that fits (biggest leftover)";; 3) rule="the first fit, searching from the last placement";; esac
+            if (( sel >= 0 )); then step_note "P$((i+1)) needs $s KB. Blocks that fit: ${fits}-> ${MEM_ALGOS[algo]} picks B$((sel+1)), $rule."
+            else step_note "P$((i+1)) needs $s KB. No block is large enough, so it stays unallocated."; fi
+        fi
         if (( sel >= 0 )); then MEM_REM_BEFORE[i]=${MEM_REM[sel]}; MEM_REM[sel]=$(( MEM_REM[sel] - s ))
         else MEM_REM_BEFORE[i]=-; fi
     done
+    step_end
     MEM_FREE_TOTAL=$(sum_list "${MEM_REM[@]}")
     MEM_ALLOCATED=0; MEM_UNALLOC=()
     for i in "${!MEM_PROCS[@]}"; do
@@ -83,12 +93,17 @@ mem_compare_all() {
     local -a W=(10 10 16 18)
     table_sep "${W[@]}"; table_row "${W[@]}" -- Strategy Allocated "Free left (KB)" Unallocated; table_sep "${W[@]}"
     local a best=0 bestc=-1
+    STEP_SUPPRESS=1
     for a in 0 1 2 3; do
         mem_allocate "$a"
         table_row "${W[@]}" -- "${MEM_ALGOS[a]}" "$MEM_ALLOCATED/${#MEM_PROCS[@]}" "$MEM_FREE_TOTAL" "${MEM_UNALLOC[*]:-none}"
         (( MEM_ALLOCATED > bestc )) && { bestc=$MEM_ALLOCATED; best=$a; }
     done
     table_sep "${W[@]}"
+    echo; echo "  ${C_BOLD}Ranking by processes placed${C_RESET} (1 = most placed):"
+    local -a rows=(); for a in 0 1 2 3; do mem_allocate "$a"; rows+=("${MEM_ALGOS[a]}|$MEM_ALLOCATED"); done
+    STEP_SUPPRESS=0
+    rank_print descending "${rows[@]}"; echo
     success "  Most processes placed: ${MEM_ALGOS[best]} ($bestc of ${#MEM_PROCS[@]})"
     log_history "Memory Allocation" "Compare All" "best=${MEM_ALGOS[best]} allocated=$bestc/${#MEM_PROCS[@]}"
 }

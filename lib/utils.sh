@@ -237,10 +237,65 @@ draw_gantt() {
 # Horizontal bar used by comparison charts:  bar value max width
 bar() {
     local v="$1" max="$2" w="${3:-30}" len s
-    (( max <= 0 )) && max=1
-    len=$(awk -v v="$v" -v m="$max" -v w="$w" 'BEGIN{ printf "%d", (v/m)*w + 0.5 }')
+    len=$(awk -v v="$v" -v m="$max" -v w="$w" 'BEGIN{ if (m <= 0) m = 1; printf "%d", (v/m)*w + 0.5 }')
     printf -v s '%*s' "$len" ''
     printf '%s' "${s// /#}"
 }
 
 strip_ansi() { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
+
+# ============================================================================
+#  Learning helpers (v2.1): step mode, worked formulas, ranking
+# ============================================================================
+STEP_MODE="${STEP_MODE:-0}"          # 1 = pause after every decision and explain it
+STEP_SUPPRESS=0                      # set to 1 by Compare-All / quiet runs
+SHOW_FORMULAS="${OSLAB_FORMULAS:-1}" # 1 = print worked formulas with real numbers
+
+step_on() { [[ "$STEP_MODE" == "1" && "$STEP_SUPPRESS" != "1" ]]; }
+
+step_begin() { # step_begin "title"
+    step_on || return 0
+    echo; printf '%s\n' "${C_BOLD}${C_YELLOW}[STEP MODE] $1${C_RESET}"
+    echo "  ${C_DIM}Press Enter for the next step, or type q then Enter to skip to the result.${C_RESET}"
+}
+
+# step_note "explanation": prints one decision with its reason, then waits.
+step_note() {
+    step_on || return 0
+    printf '  %s\n' "${C_YELLOW}»${C_RESET} $*"
+    [[ "${OSLAB_NO_PAUSE:-0}" == "1" ]] && return 0
+    local ans=""
+    if [[ -t 0 ]]; then IFS= read -rs -p "    ${C_DIM}[Enter = next, q = skip]${C_RESET} " ans || ans=q; echo
+    else IFS= read -r ans || ans=q; fi
+    [[ "${ans,,}" == "q" ]] && { STEP_MODE=0; echo "  ${C_DIM}(step mode skipped for this run)${C_RESET}"; STEP_MODE_RESTORE=1; }
+    return 0
+}
+
+# Call after a single-algorithm run so a 'q' only skips that one run.
+step_end() { if [[ "${STEP_MODE_RESTORE:-0}" == "1" ]]; then STEP_MODE=1; STEP_MODE_RESTORE=0; fi; }
+
+formulas_on() { [[ "$SHOW_FORMULAS" == "1" ]]; }
+
+# Print "1. name (value)" lines sorted by numeric value.
+# Usage: rank_print ascending|descending  "name|value" ...
+rank_print() {
+    local dir="$1"; shift
+    local sortflag="-n"; [[ $dir == descending ]] && sortflag="-nr"
+    printf '%s\n' "$@" | awk -F'|' '{ printf "%s|%s\n", $2, $1 }' | sort $sortflag -s -k1,1 -t'|' |
+        awk -F'|' '{ printf "    %d. %-26s %s\n", NR, $2, $1 }'
+}
+
+# Toggle for the learning settings menu
+learning_settings() {
+    while true; do
+        banner "Learning Settings"
+        echo "  1) Step mode      : $( [[ $STEP_MODE == 1 ]] && echo "${C_GREEN}ON${C_RESET}" || echo "${C_RED}OFF${C_RESET}" )   (explain every decision, press Enter to advance)"
+        echo "  2) Worked formulas: $( [[ $SHOW_FORMULAS == 1 ]] && echo "${C_GREEN}ON${C_RESET}" || echo "${C_RED}OFF${C_RESET}" )   (show formulas with real numbers)"
+        echo "  3) Back"
+        case $(read_choice "Select [1-3]: " 1 3) in
+            1) STEP_MODE=$(( 1 - STEP_MODE )) ;;
+            2) SHOW_FORMULAS=$(( 1 - SHOW_FORMULAS )) ;;
+            3) return ;;
+        esac
+    done
+}

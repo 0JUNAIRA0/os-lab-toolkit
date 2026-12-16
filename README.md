@@ -6,7 +6,8 @@
 
 ![Bash](https://img.shields.io/badge/GNU%20Bash-4.0%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Ubuntu-E95420?logo=ubuntu&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-53%2F53%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-81%2F81%20passing-brightgreen)
+![CI](https://github.com/0JUNAIRA0/os-lab-toolkit/actions/workflows/test.yml/badge.svg)
 ![Dependencies](https://img.shields.io/badge/dependencies-bash%20%2B%20awk%20only-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -32,6 +33,7 @@ Students usually learn Operating System algorithms by tracing them with pen and 
 | 5 | **Deadlock** | Resource Allocation Graph cycle detection (DFS), Banker's Algorithm |
 | 6 | **Semaphores** | Binary and counting P/V, Producer–Consumer, Dining Philosophers |
 | 7 | **Disk Scheduling** | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK |
+| 8 | **Practice Mode** | Random questions with automatic checking (menu 13) |
 
 You enter your own workload or load a textbook sample. The toolkit validates every input and prints **formatted tables, ASCII Gantt charts, memory maps, DFS traces and comparison bar charts** right in the terminal.
 
@@ -47,8 +49,31 @@ You enter your own workload or load a textbook sample. The toolkit validates eve
 - **Execution history** in `logs/history.log`, with search and CSV export
 - **Automatic reports**: each module session is saved as a text file in `logs/reports/`
 - **Robust input**: regex-validated prompts reject letters, negative numbers and empty input, and Ctrl-D exits cleanly
-- **Built-in self-test**: 53 checks against hand-computed textbook answers
+- **Step mode** (`--step`): the toolkit pauses after every decision and explains why, e.g. "P2 wins (smallest burst)"
+- **Worked formulas** with your real numbers, e.g. `WT = TAT - BT = 14 - 5 = 9`
+- **Practice mode**: random exam-style questions (CPU, paging, memory, deadlock). It checks your answer and shows the full worked solution
+- **Ranked summaries** at the end of every Compare All run
+- **Markdown export** of any saved report (`--to-markdown`) for lab reports and GitHub
+- **Built-in self-test**: 81 checks against hand-computed textbook answers
 - **No dependencies**: only Bash 4+, coreutils and `awk` (no `bc`, no compiler, no GUI)
+
+## 🎓 Learning features
+
+| Feature | How to use it | What students get |
+|---|---|---|
+| **Step mode** | `./main.sh --step` or menu 14 | Every scheduling pick, page eviction and block choice is explained in words. Type `q` to skip to the result |
+| **Worked formulas** | on by default | See the arithmetic behind each table, so you can check your own hand calculation |
+| **Practice mode** | menu 13 | A random problem, your answer, instant checking and a full worked solution. Practice runs are not added to the history log |
+| **Compare All ranking** | any module, Compare All | "1. SJF 6.25, 2. SRTF 6.25 ..." so the best algorithm is obvious |
+| **Markdown export** | menu 7, option 4, or `--to-markdown` | Paste results straight into a report or README |
+
+Example of step mode (SJF):
+
+```
+[STEP MODE] SJF (Non-preemptive)
+  » t=0: ready queue = P1(BT=5) P2(BT=3) P3(BT=8) P4(BT=6) -> P2 wins (smallest burst; ties go to the earlier arrival). It runs to completion at t=3.
+  » t=3: ready queue = P1(BT=5) P3(BT=8) P4(BT=6) -> P1 wins ...
+```
 
 ## 🚀 Quick start
 
@@ -59,11 +84,24 @@ chmod +x main.sh demo.sh tests/run_tests.sh
 ./main.sh
 ```
 
+**No Linux?** Run it in Docker, or open the repo in GitHub Codespaces (a dev container is included):
+
+```bash
+docker build -t os-lab-toolkit .
+docker run -it --rm os-lab-toolkit          # add --test or --step if you like
+```
+
+macOS ships Bash 3.2. Install a current Bash with `brew install bash` and run `$(brew --prefix)/bin/bash ./main.sh`.
+
 | Command | Purpose |
 |---------|---------|
 | `./main.sh` | Start the interactive menu |
 | `./main.sh --module 3` | Jump straight to menu option 3 |
-| `./main.sh --test` | Run the 53-check verification suite |
+| `./main.sh --test` | Run the 81-check verification suite |
+| `./main.sh --step` | Step mode: explain every decision, press Enter to advance |
+| `./main.sh --seed 7` | Repeatable random workloads and practice questions |
+| `./main.sh --no-formulas` | Hide the worked formulas |
+| `./main.sh --to-markdown logs/reports/FILE.txt` | Convert a saved report to Markdown |
 | `./demo.sh` | Non-interactive tour of every module |
 | `./main.sh --no-color` | Plain output (useful for copying into reports) |
 | `./main.sh --help` / `--version` | Usage and version |
@@ -83,6 +121,9 @@ chmod +x main.sh demo.sh tests/run_tests.sh
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
   12) Toggle colours
+  -- Learn -----------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode, formulas)
 ```
 
 ### Sample output: Round Robin (Q = 3)
@@ -244,7 +285,7 @@ FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK. Each prints the seek sequence, total 
 
 ## ✅ Verification
 
-`./main.sh --test` runs **53 automated checks**. They include every benchmark from Chapter 4 of the project report:
+`./main.sh --test` runs **81 automated checks**. They include every benchmark from Chapter 4 of the project report:
 
 | Test case | Expected | Status |
 |---|---|:-:|
@@ -279,9 +320,10 @@ os-lab-toolkit/
 │   ├── mft_mvt.sh           # Module 4
 │   ├── deadlock.sh          # Module 5
 │   ├── semaphore.sh         # Module 6
-│   └── disk_scheduling.sh   # Module 7
+│   ├── disk_scheduling.sh   # Module 7
+│   └── practice.sh          # Practice mode (quiz)
 ├── tests/
-│   ├── run_tests.sh         # 53-check verification suite
+│   ├── run_tests.sh         # 81-check verification suite
 │   └── inputs/              # scripted input sessions
 ├── docs/                    # architecture, user guide, demo PDF, test results
 └── logs/                    # history.log + reports/ (created at runtime)
@@ -293,7 +335,11 @@ os-lab-toolkit/
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, data structures, algorithm internals, design decisions |
 | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Step-by-step usage of every menu and input format |
-| [`docs/OS_Lab_Toolkit_Demo.pdf`](docs/OS_Lab_Toolkit_Demo.pdf) | Full recorded session of every module |
+| [`docs/OS_Lab_Toolkit_Demo.pdf`](docs/OS_Lab_Toolkit_Demo.pdf) | Full recorded session of every module (version 2.0) |
+| [`docs/VIVA_QA.md`](docs/VIVA_QA.md) | 25 likely viva questions with short answers |
+| [`docs/REPORT_UPDATE_NOTES.md`](docs/REPORT_UPDATE_NOTES.md) | What to update in the submitted report |
+| [`docs/ISSUES_IDEAS.md`](docs/ISSUES_IDEAS.md) | Good first issues for contributors |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) / [`CHANGELOG.md`](CHANGELOG.md) | How to contribute, version history |
 
 ## 💻 Requirements
 
@@ -317,6 +363,10 @@ os-lab-toolkit/
 - Simulations run in user space and do not touch kernel mechanisms.
 - Semaphore operations run one step at a time. They model the state changes, not real atomic locks.
 - RAG detection assumes single-instance resources. Use the Banker's sub-menu for multi-instance resources.
+
+## 🤝 Contributing
+
+Students are welcome to add algorithms, fix bugs and improve explanations. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and pick a task from [`docs/ISSUES_IDEAS.md`](docs/ISSUES_IDEAS.md). Every pull request runs ShellCheck and the full self-test automatically.
 
 ## 📜 License
 

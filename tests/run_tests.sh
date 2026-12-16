@@ -13,7 +13,7 @@ TMP_LOG_DIR="$(mktemp -d)"
 HISTORY_FILE="$TMP_LOG_DIR/history.log"; REPORT_DIR="$TMP_LOG_DIR/reports"
 source "$BASE_DIR/lib/utils.sh"
 source "$BASE_DIR/lib/history.sh"
-for m in cpu_scheduling memory_allocation page_replacement mft_mvt deadlock semaphore disk_scheduling; do
+for m in cpu_scheduling memory_allocation page_replacement mft_mvt deadlock semaphore disk_scheduling practice; do
     source "$BASE_DIR/modules/$m.sh"
 done
 
@@ -110,6 +110,69 @@ disk_run 2; check "SCAN (up) movement 331"   331 "$DISK_MOVE"
 disk_run 4; check "LOOK (up) movement 299"   299 "$DISK_MOVE"
 disk_run 5; check "C-LOOK (up) movement 322" 322 "$DISK_MOVE"
 
+section "Learning features v2.1: step mode, formulas, rankings, practice, Markdown"
+RANDOM=42; cpu_load_random 4; seed_a="${CPU_AT[*]} ${CPU_BT[*]}"
+RANDOM=42; cpu_load_random 4; seed_b="${CPU_AT[*]} ${CPU_BT[*]}"
+check "Same seed gives the same random workload" "$seed_a" "$seed_b"
+
+cpu_load_sample
+out=$(STEP_MODE=1 OSLAB_NO_PAUSE=1 cpu_run_algo 1)
+check "Step mode SJF: first pick is P2 (burst 3), runs to t=3" "1" "$(grep -c 't=0: ready queue = P1(BT=5) P2(BT=3) P3(BT=8) P4(BT=6) -> P2 wins.*t=3\.' <<< "$out")"
+out=$(STEP_MODE=1 OSLAB_NO_PAUSE=1 cpu_run_algo 3)
+check "Step mode Round Robin: P1 runs 0..3 then queues again" "1" "$(grep -c 't=0\.\.3: P1 runs, then uses its full quantum Q=3.*remaining 2' <<< "$out")"
+out=$(OSLAB_NO_PAUSE=1 cpu_run_algo 3)
+check "Step mode is silent when switched off" "0" "$(grep -c 'STEP MODE' <<< "$out")"
+cpu_run_algo 3
+out=$(cpu_print_result 3 | strip_ansi)
+check "Worked formula for P1 waiting time" "1" "$(grep -c 'P1  *TAT = 14 - 0 = 14  *WT = 14 - 5 = 9' <<< "$out")"
+check "Worked formula for average waiting time" "1" "$(grep -c 'Avg WT  = (9+3+14+14) / 4 = 10.00' <<< "$out")"
+out=$(SHOW_FORMULAS=0 cpu_print_result 3 | strip_ansi)
+check "Formulas can be switched off" "0" "$(grep -c 'Worked formulas' <<< "$out")"
+
+pg_load_sample
+out=$(STEP_MODE=1 OSLAB_NO_PAUSE=1 pg_simulate 0 3)
+check "Step mode FIFO: reference 4 evicts the oldest page 7" "1" "$(grep -c 'Reference 4 = page 2: FAULT.*evict page 7 (oldest page in memory' <<< "$out")"
+pg_simulate 1 3; out=$(pg_print_result 1 | strip_ansi)
+check "Page fault ratio formula F/k" "1" "$(grep -c 'F/k = 9/13 = 0.69' <<< "$out")"
+out=$(pg_compare_all | strip_ansi)
+check "Page ranking puts Optimal first with 7 faults" "1" "$(grep -c '1\. Optimal  *7' <<< "$out")"
+
+mem_load_sample
+out=$(STEP_MODE=1 OSLAB_NO_PAUSE=1 mem_allocate 0)
+check "Step mode First Fit: P1 (212 KB) goes to B2" "1" "$(grep -c 'P1 needs 212 KB. Blocks that fit: B2(500) B4(300) B5(600) -> First Fit picks B2' <<< "$out")"
+out=$(cpu_load_sample; cpu_compare_all | strip_ansi)
+check "CPU ranking: SJF first with avg WT 6.25" "1" "$(grep -c '1\. SJF (Non-preemptive)  *6.25' <<< "$out")"
+
+bad=0
+for seed in 1 2 3 4 5 6 7 8 9 10; do
+    out=$(RANDOM=$seed; practice_memory <<< "99" 2>&1 | strip_ansi)
+    ans=$(grep -o 'correct answer is [0-9]*' <<< "$out" | grep -o '[0-9]*$')
+    nproc=$(grep 'Processes (KB)' <<< "$out" | sed 's/(P1.*//; s/.*: *//' | wc -w)
+    row=$(grep "^| P$nproc " <<< "$out")
+    if [[ "$ans" == 0 ]]; then [[ "$row" == *Unallocated* ]] || bad=$((bad+1))
+    else [[ "$row" == *"| B$ans "* ]] || bad=$((bad+1)); fi
+done
+check "Practice memory: stated answer matches the worked solution (10 seeds)" "0" "$bad"
+out=$(cpu_load_sample; cpu_compare_all 2>&1 >/dev/null)
+check "Compare All prints no shell errors (decimal averages in the bar chart)" "" "$out"
+practice_same 6.50 6.5 && r1="same" || r1="diff";  check "Practice accepts 6.5 for 6.50" "same" "$r1"
+practice_same 7 6.5 && r2="same" || r2="diff";     check "Practice rejects 7 for 6.50"  "diff" "$r2"
+printf 'abc\n6.5\n' | practice_ask_number "q? " 6.50 >/dev/null 2>&1; check "Practice: non-number re-prompts, then 6.5 is correct" "0" "$?"
+out=$(printf 'abc\n6.5\n' | practice_ask_number "q? " 6.50 2>&1); check "Practice: exactly one rejection message" "1" "$(grep -c 'Please type a number' <<< "$out")"
+printf '9\n' | practice_ask_number "q? " 6.50 >/dev/null 2>&1; check "Practice: wrong answer detected" "1" "$?"
+RANDOM=5; OSLAB_NO_LOG=1 practice_cpu < <(printf '%s\n' 0) >/dev/null 2>&1
+before=$(wc -l < "$HISTORY_FILE" 2>/dev/null || echo 0)
+RANDOM=5; practice_paging < <(printf '%s\n' 0) >/dev/null 2>&1
+check "Practice mode does not write to the history log" "$before" "$(wc -l < "$HISTORY_FILE" 2>/dev/null || echo 0)"
+
+cpu_load_sample; cpu_run_algo 3; cpu_print_result 3 | strip_ansi > "$TMP_LOG_DIR/r.txt"
+md=$(report_to_markdown "$TMP_LOG_DIR/r.txt")
+check "Markdown export: section heading" "1" "$(grep -c '^### Round Robin' <<< "$md")"
+check "Markdown export: table header and separator" "1" "$(grep -c '^| Proc | AT | BT | CT | TAT | WT | RT |$' <<< "$md")"
+check "Markdown export: separator row has 7 columns" "1" "$(grep -c '^|---|---|---|---|---|---|---|$' <<< "$md")"
+check "Markdown export: code fences are balanced" "0" "$(( $(grep -c '^```' <<< "$md") % 2 ))"
+check "CLI --to-markdown prints the same heading" "1" "$(bash "$BASE_DIR/main.sh" --to-markdown "$TMP_LOG_DIR/r.txt" | grep -c '^### Round Robin')"
+
 section "End-to-end menu sessions and input sanitisation"
 run_main() { OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" REPORT_DIR="$REPORT_DIR" OSLAB_COLOR=0 timeout 20 bash "$BASE_DIR/main.sh" --no-color 2>&1; }
 out=$(printf 'abc\n-5\n0\n1\n3\n1\n8\n9\n' | run_main)
@@ -117,9 +180,16 @@ check "Invalid menu input re-prompts (abc, -5, 0)" "3" "$(grep -c 'Invalid choic
 check "FCFS run through menu shows avg TAT 12.75" "1" "$(grep -c 'Average Turnaround Time : 12.75' <<< "$out")"
 out=$(printf '1\n1\nx\n2\n0\n-1\n0\n1\n0\n3\n1\n9\n2\n1\n8\n9\n' | run_main)
 check "Manual CPU entry rejects 'x' and negative/zero burst" "3" "$(grep -cE 'Invalid input' <<< "$out")"
-out=$(printf '%s\n' 2 2 5 6  3 2 6 7 8  5 2 3 4 2 1 4 5  6 4 3 5  4 1000 200 3 '300 200 250' 3 300 1 4 4  10 2 7 8  7 5  8  9 | run_main)
+out=$(printf '%s\n' 2 2 5 6  3 2 6 7 8  5 2 3 4 2 1 4 5  6 4 3 5  4 1000 200 3 '300 200 250' 3 300 1 4 4  10 2 7 8  7 6  8  9 | run_main)
 check "All modules reachable end-to-end" "1" "$(grep -c 'Goodbye' <<< "$out")"
 check "Deadlock reported via menu" "1" "$(grep -c 'DEADLOCK DETECTED' <<< "$out")"
+out=$(printf '14\n1\n3\n9\n' | run_main)
+check "Learning settings toggle step mode ON" "1" "$(grep -c 'Step mode      : ON' <<< "$out")"
+lines_before=$(wc -l < "$HISTORY_FILE")
+out=$(printf '13\n1\n0\n6\n9\n' | OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" REPORT_DIR="$REPORT_DIR" timeout 20 bash "$BASE_DIR/main.sh" --no-color --seed 3 2>&1)
+check "Practice session via menu scores one question" "1" "$(grep -cE 'Score: [01]/1' <<< "$out")"
+check "Practice session shows a worked solution" "1" "$(grep -c 'Worked solution' <<< "$out")"
+check "Practice session leaves history untouched" "$lines_before" "$(wc -l < "$HISTORY_FILE")"
 out=$(printf '1\n3\n' | run_main); rc=$?
 check "Exhausted input ends the program cleanly (exit 0, no hang)" "0" "$rc"
 check "History log records every simulation" "1" "$( [[ $(wc -l < "$HISTORY_FILE") -ge 5 ]] && echo 1 || echo 0)"

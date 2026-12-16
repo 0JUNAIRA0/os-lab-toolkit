@@ -1,6 +1,6 @@
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -10,9 +10,10 @@
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 1
-Choose [1-3]: 3
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                   Module 1 : CPU Scheduling Algorithms
@@ -34,7 +35,6 @@ Choose [1-3]: 3
   2) SJF (Non-preemptive)       6) Priority (Preemptive)      [advanced]
   3) Priority (Non-preemptive)  7) Compare ALL algorithms     [advanced]
   4) Round Robin                8) Back to main menu
-Select algorithm [1-8]: 1
 
 >> FCFS
 Gantt Chart:
@@ -56,6 +56,14 @@ Gantt Chart:
   Average Response Time   : 7.25
   CPU Utilisation         : 100.00%   Throughput: 0.182 proc/unit   Context switches: 3
 
+  Worked formulas  (TAT = CT - AT,  WT = TAT - BT,  RT = first start - AT)
+    P1  TAT = 5 - 0 = 5    WT = 5 - 5 = 0    RT = 0 - 0 = 0
+    P2  TAT = 8 - 0 = 8    WT = 8 - 3 = 5    RT = 5 - 0 = 5
+    P3  TAT = 16 - 0 = 16    WT = 16 - 8 = 8    RT = 8 - 0 = 8
+    P4  TAT = 22 - 0 = 22    WT = 22 - 6 = 16    RT = 16 - 0 = 16
+    Avg TAT = (5+8+16+22) / 4 = 12.75
+    Avg WT  = (0+5+8+16) / 4 = 7.25
+
 >> Workload
 +-------+------+------+------+
 | Proc  | AT   | BT   | PR   |
@@ -71,7 +79,6 @@ Gantt Chart:
   2) SJF (Non-preemptive)       6) Priority (Preemptive)      [advanced]
   3) Priority (Non-preemptive)  7) Compare ALL algorithms     [advanced]
   4) Round Robin                8) Back to main menu
-Select algorithm [1-8]: 4
 
 >> Round Robin (Q = 3)
 Gantt Chart:
@@ -93,6 +100,14 @@ Gantt Chart:
   Average Response Time   : 4.50
   CPU Utilisation         : 100.00%   Throughput: 0.182 proc/unit   Context switches: 7
 
+  Worked formulas  (TAT = CT - AT,  WT = TAT - BT,  RT = first start - AT)
+    P1  TAT = 14 - 0 = 14    WT = 14 - 5 = 9    RT = 0 - 0 = 0
+    P2  TAT = 6 - 0 = 6    WT = 6 - 3 = 3    RT = 3 - 0 = 3
+    P3  TAT = 22 - 0 = 22    WT = 22 - 8 = 14    RT = 6 - 0 = 6
+    P4  TAT = 20 - 0 = 20    WT = 20 - 6 = 14    RT = 9 - 0 = 9
+    Avg TAT = (14+6+22+20) / 4 = 15.50
+    Avg WT  = (9+3+14+14) / 4 = 10.00
+
 >> Workload
 +-------+------+------+------+
 | Proc  | AT   | BT   | PR   |
@@ -108,7 +123,6 @@ Gantt Chart:
   2) SJF (Non-preemptive)       6) Priority (Preemptive)      [advanced]
   3) Priority (Non-preemptive)  7) Compare ALL algorithms     [advanced]
   4) Round Robin                8) Back to main menu
-Select algorithm [1-8]: 7
 
 >> Comparison of all algorithms on the same workload (RR Q = 3)
 +----------------------------+----------+----------+----------+
@@ -123,18 +137,20 @@ Select algorithm [1-8]: 7
 +----------------------------+----------+----------+----------+
 
   Average Waiting Time chart:
-/home/user/os-lab-toolkit/lib/utils.sh: line 240: ((: 10.00: syntax error: invalid arithmetic operator (error token is ".00")
   FCFS                         7.25 ######################
-/home/user/os-lab-toolkit/lib/utils.sh: line 240: ((: 10.00: syntax error: invalid arithmetic operator (error token is ".00")
   SJF (Non-preemptive)         6.25 ###################
-/home/user/os-lab-toolkit/lib/utils.sh: line 240: ((: 10.00: syntax error: invalid arithmetic operator (error token is ".00")
   Priority (Non-preemptive)    6.25 ###################
-/home/user/os-lab-toolkit/lib/utils.sh: line 240: ((: 10.00: syntax error: invalid arithmetic operator (error token is ".00")
   Round Robin                 10.00 ##############################
-/home/user/os-lab-toolkit/lib/utils.sh: line 240: ((: 10.00: syntax error: invalid arithmetic operator (error token is ".00")
   SRTF (Preemptive SJF)        6.25 ###################
-/home/user/os-lab-toolkit/lib/utils.sh: line 240: ((: 10.00: syntax error: invalid arithmetic operator (error token is ".00")
   Priority (Preemptive)        6.25 ###################
+
+  Ranking by average waiting time (1 = best):
+    1. SJF (Non-preemptive)       6.25
+    2. Priority (Non-preemptive)  6.25
+    3. SRTF (Preemptive SJF)      6.25
+    4. Priority (Preemptive)      6.25
+    5. FCFS                       7.25
+    6. Round Robin                10.00
 
   Best (lowest average waiting time): SJF (Non-preemptive)
 
@@ -153,11 +169,10 @@ Select algorithm [1-8]: 7
   2) SJF (Non-preemptive)       6) Priority (Preemptive)      [advanced]
   3) Priority (Non-preemptive)  7) Compare ALL algorithms     [advanced]
   4) Round Robin                8) Back to main menu
-Select algorithm [1-8]: 8
-Report saved: /tmp/demo_logs/reports/20261206_201538_cpu.txt
+Report saved: logs/reports/20261216_065024_cpu.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -167,10 +182,11 @@ Report saved: /tmp/demo_logs/reports/20261206_201538_cpu.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 2
-Choose [1-2]: 2
-Select [1-6]: 
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
+
 ========================================================================
                 Module 2 : Memory Allocation Techniques
 ========================================================================
@@ -181,7 +197,6 @@ Select [1-6]:
 
   1) First Fit   2) Best Fit   3) Worst Fit
   4) Next Fit [advanced]   5) Compare ALL [advanced]   6) Back
-1
 
 >> First Fit
 +-------+-----------+----------+----------------+----------------+
@@ -190,7 +205,7 @@ Select [1-6]:
 | P1    | 212       | B2       | 500 KB         | 288 KB         |
 | P2    | 417       | B5       | 600 KB         | 183 KB         |
 | P3    | 112       | B2       | 288 KB         | 176 KB         |
-| P4    | 426       | -- | Unallocated    | -              |
+| P4    | 426       | --       | Unallocated    | -              |
 +-------+-----------+----------+----------------+----------------+
 
   Memory map after allocation  (# = used, . = free):
@@ -210,7 +225,6 @@ Select [1-6]:
 
   1) First Fit   2) Best Fit   3) Worst Fit
   4) Next Fit [advanced]   5) Compare ALL [advanced]   6) Back
-Select [1-6]: 2
 
 >> Best Fit
 +-------+-----------+----------+----------------+----------------+
@@ -239,7 +253,6 @@ Select [1-6]: 2
 
   1) First Fit   2) Best Fit   3) Worst Fit
   4) Next Fit [advanced]   5) Compare ALL [advanced]   6) Back
-Select [1-6]: 3
 
 >> Worst Fit
 +-------+-----------+----------+----------------+----------------+
@@ -248,7 +261,7 @@ Select [1-6]: 3
 | P1    | 212       | B5       | 600 KB         | 388 KB         |
 | P2    | 417       | B2       | 500 KB         | 83 KB          |
 | P3    | 112       | B5       | 388 KB         | 276 KB         |
-| P4    | 426       | -- | Unallocated    | -              |
+| P4    | 426       | --       | Unallocated    | -              |
 +-------+-----------+----------+----------------+----------------+
 
   Memory map after allocation  (# = used, . = free):
@@ -268,7 +281,6 @@ Select [1-6]: 3
 
   1) First Fit   2) Best Fit   3) Worst Fit
   4) Next Fit [advanced]   5) Compare ALL [advanced]   6) Back
-Select [1-6]: 5
 
 >> Comparison of allocation strategies
 +------------+------------+------------------+--------------------+
@@ -279,6 +291,13 @@ Select [1-6]: 5
 | Worst Fit  | 3/4        | 959              | P4                 |
 | Next Fit   | 3/4        | 959              | P4                 |
 +------------+------------+------------------+--------------------+
+
+  Ranking by processes placed (1 = most placed):
+    1. Best Fit                   4
+    2. First Fit                  3
+    3. Worst Fit                  3
+    4. Next Fit                   3
+
   Most processes placed: Best Fit (4 of 4)
 
   Blocks (KB): 100 500 200 300 600
@@ -286,11 +305,10 @@ Select [1-6]: 5
 
   1) First Fit   2) Best Fit   3) Worst Fit
   4) Next Fit [advanced]   5) Compare ALL [advanced]   6) Back
-Select [1-6]: 6
-Report saved: /tmp/demo_logs/reports/20261206_201538_memory.txt
+Report saved: logs/reports/20261216_065025_memory.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -300,9 +318,10 @@ Report saved: /tmp/demo_logs/reports/20261206_201538_memory.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 3
-Choose [1-2]: 2
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                  Module 3 : Page Replacement Algorithms
@@ -314,7 +333,6 @@ Choose [1-2]: 2
   1) FIFO   2) LRU   3) Optimal
   4) Clock / Second Chance [adv]  5) LFU [adv]
   6) Compare ALL [adv]  7) Belady's anomaly analysis [adv]  8) Back
-Select [1-8]: 1
 
 >> FIFO  (frames = 3)
 +------+------+------------+--------+---------+
@@ -335,15 +353,14 @@ Select [1-8]: 1
 | 13   | 2    |   0  2  3  | HIT    | -       |
 +------+------+------------+--------+---------+
   Total references (k) : 13
-  Page Faults (F)      : 10   Fault Ratio = 0.77
-  Page Hits   (H)      : 3   Hit Ratio   = 0.23
+  Page Faults (F)      : 10   Fault Ratio = F/k = 10/13 = 0.77
+  Page Hits   (H)      : 3   Hit Ratio   = H/k = 3/13 = 0.23
 
   Frames: 3   Reference string: 7 0 1 2 0 3 0 4 2 3 0 3 2
 
   1) FIFO   2) LRU   3) Optimal
   4) Clock / Second Chance [adv]  5) LFU [adv]
   6) Compare ALL [adv]  7) Belady's anomaly analysis [adv]  8) Back
-Select [1-8]: 2
 
 >> LRU  (frames = 3)
 +------+------+------------+--------+---------+
@@ -364,15 +381,14 @@ Select [1-8]: 2
 | 13   | 2    |   0  3  2  | HIT    | -       |
 +------+------+------------+--------+---------+
   Total references (k) : 13
-  Page Faults (F)      : 9   Fault Ratio = 0.69
-  Page Hits   (H)      : 4   Hit Ratio   = 0.31
+  Page Faults (F)      : 9   Fault Ratio = F/k = 9/13 = 0.69
+  Page Hits   (H)      : 4   Hit Ratio   = H/k = 4/13 = 0.31
 
   Frames: 3   Reference string: 7 0 1 2 0 3 0 4 2 3 0 3 2
 
   1) FIFO   2) LRU   3) Optimal
   4) Clock / Second Chance [adv]  5) LFU [adv]
   6) Compare ALL [adv]  7) Belady's anomaly analysis [adv]  8) Back
-Select [1-8]: 3
 
 >> Optimal  (frames = 3)
 +------+------+------------+--------+---------+
@@ -393,15 +409,14 @@ Select [1-8]: 3
 | 13   | 2    |   2  0  3  | HIT    | -       |
 +------+------+------------+--------+---------+
   Total references (k) : 13
-  Page Faults (F)      : 7   Fault Ratio = 0.54
-  Page Hits   (H)      : 6   Hit Ratio   = 0.46
+  Page Faults (F)      : 7   Fault Ratio = F/k = 7/13 = 0.54
+  Page Hits   (H)      : 6   Hit Ratio   = H/k = 6/13 = 0.46
 
   Frames: 3   Reference string: 7 0 1 2 0 3 0 4 2 3 0 3 2
 
   1) FIFO   2) LRU   3) Optimal
   4) Clock / Second Chance [adv]  5) LFU [adv]
   6) Compare ALL [adv]  7) Belady's anomaly analysis [adv]  8) Back
-Select [1-8]: 6
 
 >> Comparison (frames = 3, k = 13)
 +------------------------+---------+---------+-------------+-----------+
@@ -413,6 +428,14 @@ Select [1-8]: 6
 | Clock (Second Chance)  | 9       | 4       | 0.69        | 0.31      |
 | LFU                    | 8       | 5       | 0.62        | 0.38      |
 +------------------------+---------+---------+-------------+-----------+
+
+  Ranking by page faults (1 = fewest):
+    1. Optimal                    7
+    2. LFU                        8
+    3. LRU                        9
+    4. Clock (Second Chance)      9
+    5. FIFO                       10
+
   Optimal is the theoretical lower bound. Best practical algorithm here: LFU
 
   Frames: 3   Reference string: 7 0 1 2 0 3 0 4 2 3 0 3 2
@@ -420,7 +443,6 @@ Select [1-8]: 6
   1) FIFO   2) LRU   3) Optimal
   4) Clock / Second Chance [adv]  5) LFU [adv]
   6) Compare ALL [adv]  7) Belady's anomaly analysis [adv]  8) Back
-Select [1-8]: 7
 
 >> Page faults vs. number of frames  (Belady's anomaly check)
 +---------+--------+--------+----------+---------+-------+
@@ -440,11 +462,10 @@ Select [1-8]: 7
   1) FIFO   2) LRU   3) Optimal
   4) Clock / Second Chance [adv]  5) LFU [adv]
   6) Compare ALL [adv]  7) Belady's anomaly analysis [adv]  8) Back
-Select [1-8]: 8
-Report saved: /tmp/demo_logs/reports/20261206_201539_paging.txt
+Report saved: logs/reports/20261216_065025_paging.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -454,20 +475,16 @@ Report saved: /tmp/demo_logs/reports/20261206_201539_paging.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 4
-Total memory size (KB): 1000
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                 Module 4 : MFT and MVT Memory Management
 ========================================================================
-Operating System memory (KB): 200
-Number of processes (1-20): 4
-Enter 4 process sizes (KB): 300 200 250 120
 
   1) MFT (fixed partitions)   2) MVT (variable partitions)   3) Both, side by side   4) Back
-Select [1-4]: 3
-Partition size for MFT (KB): 300
 
 >> MFT - Multiprogramming with a Fixed number of Tasks
   Total memory = 1000 KB, OS = 200 KB, User memory = 800 KB
@@ -487,7 +504,6 @@ Partition size for MFT (KB): 300
 
 >> MVT - Multiprogramming with a Variable number of Tasks
   Hole placement strategy: 1) First Fit  2) Best Fit  3) Worst Fit [advanced]
-Choose [1-3]: 1
   P1 (300 KB) allocated.
   P2 (200 KB) allocated.
   P3 (250 KB) allocated.
@@ -501,14 +517,12 @@ Choose [1-3]: 1
 | 200          | 500          | 300       | P1           |
 | 500          | 700          | 200       | P2           |
 | 700          | 950          | 250       | P3           |
-| 950          | 1000         | 50        | [ hole ] |
+| 950          | 1000         | 50        | [ hole ]     |
 +--------------+--------------+-----------+--------------+
   [OOOOOOOOOOOO#############################################...]   O=OS  #=process  .=hole
   Free memory: 50 KB in 1 hole(s); largest contiguous hole: 50 KB
 
   1) New process arrives   2) Process completes (release)   3) Compact memory [adv]   4) Finish MVT
-Select [1-4]: 2
-  Process to release (e.g. P2): P2
   P2 released; adjacent holes coalesced.
 
   Memory map (addresses in KB):
@@ -517,16 +531,14 @@ Select [1-4]: 2
 +--------------+--------------+-----------+--------------+
 | 0            | 200          | 200       | OS           |
 | 200          | 500          | 300       | P1           |
-| 500          | 700          | 200       | [ hole ] |
+| 500          | 700          | 200       | [ hole ]     |
 | 700          | 950          | 250       | P3           |
-| 950          | 1000         | 50        | [ hole ] |
+| 950          | 1000         | 50        | [ hole ]     |
 +--------------+--------------+-----------+--------------+
   [OOOOOOOOOOOO##################............###############...]   O=OS  #=process  .=hole
   Free memory: 250 KB in 2 hole(s); largest contiguous hole: 200 KB
 
   1) New process arrives   2) Process completes (release)   3) Compact memory [adv]   4) Finish MVT
-Select [1-4]: 1
-  Size of P5 (KB): 230
   P5 (230 KB) NOT allocated: EXTERNAL FRAGMENTATION - 250 KB free in total but largest hole is only 200 KB.
 
   Memory map (addresses in KB):
@@ -535,15 +547,14 @@ Select [1-4]: 1
 +--------------+--------------+-----------+--------------+
 | 0            | 200          | 200       | OS           |
 | 200          | 500          | 300       | P1           |
-| 500          | 700          | 200       | [ hole ] |
+| 500          | 700          | 200       | [ hole ]     |
 | 700          | 950          | 250       | P3           |
-| 950          | 1000         | 50        | [ hole ] |
+| 950          | 1000         | 50        | [ hole ]     |
 +--------------+--------------+-----------+--------------+
   [OOOOOOOOOOOO##################............###############...]   O=OS  #=process  .=hole
   Free memory: 250 KB in 2 hole(s); largest contiguous hole: 200 KB
 
   1) New process arrives   2) Process completes (release)   3) Compact memory [adv]   4) Finish MVT
-Select [1-4]: 3
   Memory compacted - all free space is now one contiguous hole.
 
   Memory map (addresses in KB):
@@ -553,14 +564,12 @@ Select [1-4]: 3
 | 0            | 200          | 200       | OS           |
 | 200          | 500          | 300       | P1           |
 | 500          | 750          | 250       | P3           |
-| 750          | 1000         | 250       | [ hole ] |
+| 750          | 1000         | 250       | [ hole ]     |
 +--------------+--------------+-----------+--------------+
   [OOOOOOOOOOOO#################################...............]   O=OS  #=process  .=hole
   Free memory: 250 KB in 1 hole(s); largest contiguous hole: 250 KB
 
   1) New process arrives   2) Process completes (release)   3) Compact memory [adv]   4) Finish MVT
-Select [1-4]: 1
-  Size of P6 (KB): 230
   P6 (230 KB) allocated.
 
   Memory map (addresses in KB):
@@ -571,21 +580,19 @@ Select [1-4]: 1
 | 200          | 500          | 300       | P1           |
 | 500          | 750          | 250       | P3           |
 | 750          | 980          | 230       | P6           |
-| 980          | 1000         | 20        | [ hole ] |
+| 980          | 1000         | 20        | [ hole ]     |
 +--------------+--------------+-----------+--------------+
   [OOOOOOOOOOOO###############################################.]   O=OS  #=process  .=hole
   Free memory: 20 KB in 1 hole(s); largest contiguous hole: 20 KB
 
   1) New process arrives   2) Process completes (release)   3) Compact memory [adv]   4) Finish MVT
-Select [1-4]: 4
   Strategy: First Fit | running processes: 3 | external-fragmentation failures: 1
 
   1) MFT (fixed partitions)   2) MVT (variable partitions)   3) Both, side by side   4) Back
-Select [1-4]: 4
-Report saved: /tmp/demo_logs/reports/20261206_201539_mft_mvt.txt
+Report saved: logs/reports/20261216_065025_mft_mvt.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -595,9 +602,10 @@ Report saved: /tmp/demo_logs/reports/20261206_201539_mft_mvt.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 5
-Select [1-5]: 2
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                      Module 5 : Deadlock Detection
@@ -646,7 +654,6 @@ Select [1-5]: 2
   3) RAG sample: safe scenario (P2 -> R1 removed)
   4) Banker's Algorithm / multi-instance detection [advanced]
   5) Back
-Select [1-5]: 3
 
 >> Resource Allocation Graph
   Processes: P1..P2    Resources (single instance): R1..R2
@@ -681,12 +688,9 @@ Select [1-5]: 3
   3) RAG sample: safe scenario (P2 -> R1 removed)
   4) Banker's Algorithm / multi-instance detection [advanced]
   5) Back
-Select [1-5]: 4
   Input:  1) Enter manually   2) Textbook sample (5 processes, 3 types)
-Choose [1-2]: 2
 
   1) Safety check   2) Resource request   3) Deadlock detection (multi-instance)   4) Back
-Select [1-4]: 1
 
 >> Banker's Algorithm - Safety check
 +------+------------+------------+------------+
@@ -707,25 +711,20 @@ Select [1-4]: 1
   SYSTEM IS SAFE.  Safe sequence: < P1 P3 P4 P0 P2 >
 
   1) Safety check   2) Resource request   3) Deadlock detection (multi-instance)   4) Back
-Select [1-4]: 2
-Requesting process number (0-4): 1
-Request vector (3 values): 1 0 2
 
 >> Banker's Algorithm - Request P1 [1 0 2]
   GRANTED: state stays safe. Safe sequence: < P1 P3 P4 P0 P2 >
 
   1) Safety check   2) Resource request   3) Deadlock detection (multi-instance)   4) Back
-Select [1-4]: 4
   1) RAG cycle detection - enter graph
   2) RAG sample: deadlock scenario (Test Case 4)
   3) RAG sample: safe scenario (P2 -> R1 removed)
   4) Banker's Algorithm / multi-instance detection [advanced]
   5) Back
-Select [1-5]: 5
-Report saved: /tmp/demo_logs/reports/20261206_201539_deadlock.txt
+Report saved: logs/reports/20261216_065025_deadlock.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -735,19 +734,16 @@ Report saved: /tmp/demo_logs/reports/20261206_201539_deadlock.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 6
-Select [1-5]: 1
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                     Module 6 : Semaphore Simulation
 ========================================================================
   1) Binary semaphore   2) Counting semaphore   3) Producer-Consumer (bounded buffer)
   4) Dining Philosophers [advanced]   5) Back
-Initial value of S (0 or 1): 1
-Enter operations as Process:Op separated by spaces, Op = P (wait) or V (signal).
-Example: P1:P P2:P P3:P P1:V P2:V
-Operations: P1:P P2:P P3:P P1:V P2:V P3:V
 
 >> Binary semaphore  (initial S = 1)
 +------+-------+-----+----------+---------+--------------+----------------+----------------------------------+
@@ -764,11 +760,6 @@ Operations: P1:P P2:P P3:P P1:V P2:V P3:V
   Invariant check passed: S stayed in {0,1} on every step.
   1) Binary semaphore   2) Counting semaphore   3) Producer-Consumer (bounded buffer)
   4) Dining Philosophers [advanced]   5) Back
-Select [1-5]: 3
-Buffer capacity N (1-10): 2
-Enter a sequence of events: P = producer tries to produce, C = consumer tries to consume.
-Example: P P C P P P C C C C   (or type R for a random sequence of 12)
-Sequence: P P P C C C C P
 
 >> Producer-Consumer (bounded buffer N = 2; mutex=1, empty=2, full=0)
 +------+----------+-------+-------+------+------------+----------+----------+------------------------------------------------------------+
@@ -776,18 +767,16 @@ Sequence: P P P C C C C P
 +------+----------+-------+-------+------+------------+----------+----------+------------------------------------------------------------+
 | 1    | Producer | 1     | 1     | 1    | [i1]       | -        | -        | wait(empty) wait(mutex) put i1 signal(mutex) signal(full)  |
 | 2    | Producer | 1     | 0     | 2    | [i1 i2]    | -        | -        | wait(empty) wait(mutex) put i2 signal(mutex) signal(full)  |
-| 3    | Producer | 1     | 0     | 2    | [i1 i2]    | P@3      | -        | BLOCKED on empty (buffer full)                    |
+| 3    | Producer | 1     | 0     | 2    | [i1 i2]    | P@3      | -        | BLOCKED on empty (buffer full)                             |
 | 4    | Consumer | 1     | 0     | 2    | [i2 i3]    | -        | -        | consumed i1; woke P@3 which put i3                         |
 | 5    | Consumer | 1     | 1     | 1    | [i3]       | -        | -        | wait(full) wait(mutex) take i2 signal(mutex) signal(empty) |
 | 6    | Consumer | 1     | 2     | 0    | []         | -        | -        | wait(full) wait(mutex) take i3 signal(mutex) signal(empty) |
-| 7    | Consumer | 1     | 2     | 0    | []         | -        | C@7      | BLOCKED on full (buffer empty)                    |
+| 7    | Consumer | 1     | 2     | 0    | []         | -        | C@7      | BLOCKED on full (buffer empty)                             |
 | 8    | Producer | 1     | 2     | 0    | []         | -        | -        | produced i4; woke C@7 which consumed i4                    |
 +------+----------+-------+-------+------+------------+----------+----------+------------------------------------------------------------+
   Final: mutex=1 empty=2 full=0 buffer=[]
   1) Binary semaphore   2) Counting semaphore   3) Producer-Consumer (bounded buffer)
   4) Dining Philosophers [advanced]   5) Back
-Select [1-5]: 4
-Number of philosophers (2-8): 5
 
 >> Dining Philosophers (n = 5) - resource-ordering solution
   Each philosopher picks up the LOWER-numbered fork first, which breaks circular wait.
@@ -797,11 +786,10 @@ Number of philosophers (2-8): 5
   All 5 philosophers ate in 3 rounds - no deadlock, no starvation.
   1) Binary semaphore   2) Counting semaphore   3) Producer-Consumer (bounded buffer)
   4) Dining Philosophers [advanced]   5) Back
-Select [1-5]: 5
-Report saved: /tmp/demo_logs/reports/20261206_201539_semaphore.txt
+Report saved: logs/reports/20261216_065025_semaphore.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -811,9 +799,10 @@ Report saved: /tmp/demo_logs/reports/20261206_201539_semaphore.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 10
-Choose [1-2]: 2
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                  Module 7 : Disk Scheduling  [advanced]
@@ -822,7 +811,6 @@ Choose [1-2]: 2
 
   Requests: 98 183 37 122 14 124 65 67   head=53   cylinders=200
   1) FCFS  2) SSTF  3) SCAN  4) C-SCAN  5) LOOK  6) C-LOOK  7) Compare ALL  8) Back
-Select [1-8]: 7
 
 >> Comparison of disk scheduling algorithms
   FCFS      640  ########################################
@@ -835,11 +823,10 @@ Select [1-8]: 7
 
   Requests: 98 183 37 122 14 124 65 67   head=53   cylinders=200
   1) FCFS  2) SSTF  3) SCAN  4) C-SCAN  5) LOOK  6) C-LOOK  7) Compare ALL  8) Back
-Select [1-8]: 8
-Report saved: /tmp/demo_logs/reports/20261206_201539_disk.txt
+Report saved: logs/reports/20261216_065026_disk.txt
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -849,8 +836,10 @@ Report saved: /tmp/demo_logs/reports/20261206_201539_disk.txt
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 7
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                  Execution History  (logs/history.log)
@@ -859,26 +848,26 @@ Total records: 22
 
   Last 20 records:
 ------------------------------------------------------------------------
-  1. 2026-12-06 20:15:38 | CPU Scheduling     | Compare All            | n=4 best=SJF (Non-preemptive) avgWT=6.25
-  2. 2026-12-06 20:15:38 | Memory Allocation  | First Fit              | blocks=5 procs=4 allocated=3 free=959KB unalloc=P4
-  3. 2026-12-06 20:15:38 | Memory Allocation  | Best Fit               | blocks=5 procs=4 allocated=4 free=533KB unalloc=none
-  4. 2026-12-06 20:15:39 | Memory Allocation  | Worst Fit              | blocks=5 procs=4 allocated=3 free=959KB unalloc=P4
-  5. 2026-12-06 20:15:39 | Memory Allocation  | Compare All            | best=Best Fit allocated=4/4
-  6. 2026-12-06 20:15:39 | Page Replacement   | FIFO                   | frames=3 k=13 faults=10 hits=3 faultRatio=0.77
-  7. 2026-12-06 20:15:39 | Page Replacement   | LRU                    | frames=3 k=13 faults=9 hits=4 faultRatio=0.69
-  8. 2026-12-06 20:15:39 | Page Replacement   | Optimal                | frames=3 k=13 faults=7 hits=6 faultRatio=0.54
-  9. 2026-12-06 20:15:39 | Page Replacement   | Compare All            | frames=3 best-practical=LFU faults=8
- 10. 2026-12-06 20:15:39 | Page Replacement   | Belady Analysis        | frames=1..6 anomaly=none
- 11. 2026-12-06 20:15:39 | MFT/MVT            | MFT                    | user=800KB parts=2 used=2 IF=100KB unalloc=P3 P4
- 12. 2026-12-06 20:15:39 | MFT/MVT            | MVT (First Fit)        | running=3 free=20KB holes=1 largest=20KB extFragEvents=1
- 13. 2026-12-06 20:15:39 | Deadlock           | RAG Cycle Detection    | P=2 R=2 result=DEADLOCK cycle=[P1 -> R2 -> P2 -> R1 -> P1]
- 14. 2026-12-06 20:15:39 | Deadlock           | RAG Cycle Detection    | P=2 R=2 result=SAFE
- 15. 2026-12-06 20:15:39 | Deadlock           | Banker's Safety        | n=5 m=3 SAFE seq=P1 P3 P4 P0 P2
- 16. 2026-12-06 20:15:39 | Deadlock           | Banker's Request       | P1 req=[1 0 2] GRANTED
- 17. 2026-12-06 20:15:39 | Semaphore          | Binary                 | init=1 ops=6 final=1 blocked=none
- 18. 2026-12-06 20:15:39 | Semaphore          | Producer-Consumer      | N=2 events=8 final: mutex=1 empty=2 full=0 buffer=[]
- 19. 2026-12-06 20:15:39 | Semaphore          | Dining Philosophers    | n=5 rounds=3 deadlock=none
- 20. 2026-12-06 20:15:40 | Disk Scheduling    | Compare All            | best=SSTF movement=236
+  1. 2026-12-16 06:50:25 | CPU Scheduling     | Compare All            | n=4 best=SJF (Non-preemptive) avgWT=6.25
+  2. 2026-12-16 06:50:25 | Memory Allocation  | First Fit              | blocks=5 procs=4 allocated=3 free=959KB unalloc=P4
+  3. 2026-12-16 06:50:25 | Memory Allocation  | Best Fit               | blocks=5 procs=4 allocated=4 free=533KB unalloc=none
+  4. 2026-12-16 06:50:25 | Memory Allocation  | Worst Fit              | blocks=5 procs=4 allocated=3 free=959KB unalloc=P4
+  5. 2026-12-16 06:50:25 | Memory Allocation  | Compare All            | best=Best Fit allocated=4/4
+  6. 2026-12-16 06:50:25 | Page Replacement   | FIFO                   | frames=3 k=13 faults=10 hits=3 faultRatio=0.77
+  7. 2026-12-16 06:50:25 | Page Replacement   | LRU                    | frames=3 k=13 faults=9 hits=4 faultRatio=0.69
+  8. 2026-12-16 06:50:25 | Page Replacement   | Optimal                | frames=3 k=13 faults=7 hits=6 faultRatio=0.54
+  9. 2026-12-16 06:50:25 | Page Replacement   | Compare All            | frames=3 best-practical=LFU faults=8
+ 10. 2026-12-16 06:50:25 | Page Replacement   | Belady Analysis        | frames=1..6 anomaly=none
+ 11. 2026-12-16 06:50:25 | MFT/MVT            | MFT                    | user=800KB parts=2 used=2 IF=100KB unalloc=P3 P4
+ 12. 2026-12-16 06:50:25 | MFT/MVT            | MVT (First Fit)        | running=3 free=20KB holes=1 largest=20KB extFragEvents=1
+ 13. 2026-12-16 06:50:25 | Deadlock           | RAG Cycle Detection    | P=2 R=2 result=DEADLOCK cycle=[P1 -> R2 -> P2 -> R1 -> P1]
+ 14. 2026-12-16 06:50:25 | Deadlock           | RAG Cycle Detection    | P=2 R=2 result=SAFE
+ 15. 2026-12-16 06:50:25 | Deadlock           | Banker's Safety        | n=5 m=3 SAFE seq=P1 P3 P4 P0 P2
+ 16. 2026-12-16 06:50:25 | Deadlock           | Banker's Request       | P1 req=[1 0 2] GRANTED
+ 17. 2026-12-16 06:50:25 | Semaphore          | Binary                 | init=1 ops=6 final=1 blocked=none
+ 18. 2026-12-16 06:50:26 | Semaphore          | Producer-Consumer      | N=2 events=8 final: mutex=1 empty=2 full=0 buffer=[]
+ 19. 2026-12-16 06:50:26 | Semaphore          | Dining Philosophers    | n=5 rounds=3 deadlock=none
+ 20. 2026-12-16 06:50:26 | Disk Scheduling    | Compare All            | best=SSTF movement=236
 ------------------------------------------------------------------------
 
   Runs per module:
@@ -893,12 +882,12 @@ Total records: 22
   1) Search / filter history
   2) Export history to CSV
   3) List saved reports
-  4) Clear history
-  5) Back to main menu
-Select option [1-5]: 5
+  4) Export a saved report to Markdown
+  5) Clear history
+  6) Back to main menu
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -908,13 +897,15 @@ Select option [1-5]: 5
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 8
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 ========================================================================
                              About Project
 ========================================================================
-  OS Lab Toolkit  version 2.0.0
+  OS Lab Toolkit
   A unified, terminal-based Operating System Algorithm Simulator in GNU Bash.
 
   University : Green University of Bangladesh
@@ -929,14 +920,15 @@ Enter your choice [1-12]: 8
     2. Junaira Islam (232002246)
        Module 3 (Paging), Module 4 (MFT/MVT), Module 5 (Deadlock), Module 6 (Semaphore), testing
 
-  System     : Linux 6.18.44-fc-v1252  |  GNU Bash 5.2.21(1)-release
+  System     : Linux 6.18.44-fc-v2641  |  GNU Bash 5.2.21(1)-release
   Modules    : CPU Scheduling, Memory Allocation, Page Replacement, MFT/MVT,
-               Deadlock (RAG + Banker's), Semaphores, Disk Scheduling
+               Deadlock (RAG + Banker's), Semaphores, Disk Scheduling,
+               Practice Mode (quiz)
   History    : logs/history.log (22 records)
   Reports    : logs/reports/  (every module run is saved as a text report)
 
 ========================================================================
-     OS Lab Toolkit v2.0.0  -  Operating System Algorithm Simulator
+     OS Lab Toolkit  -  Operating System Algorithm Simulator
 ========================================================================
    1) CPU Scheduling Algorithms        6) Semaphore Simulation
    2) Memory Allocation Techniques     7) Execution History
@@ -946,7 +938,9 @@ Enter your choice [1-12]: 8
   -- Advanced --------------------------------------------------------
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
-  12) Toggle colours (currently ON)
-Enter your choice [1-12]: 9
+  12) Toggle colours (currently OFF)
+  -- Learn --------------------------------------------------------------
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: OFF, formulas: ON)
 
 Thank you for using OS Lab Toolkit. Goodbye!

@@ -4,14 +4,20 @@
 #  Interactive menu, input router, module dispatcher and session control.
 #
 #  Usage:  ./main.sh                 interactive menu
-#          ./main.sh --module N      jump straight into menu option N
+#          ./main.sh --module N      jump straight into menu option N (1-14)
 #          ./main.sh --test          run benchmark verification suite
+#          ./main.sh --step          step mode: explain every decision
+#          ./main.sh --no-formulas   hide the worked formulas
+#          ./main.sh --seed N        repeatable random workloads / practice
+#          ./main.sh --to-markdown F convert a saved report F (.txt) to Markdown
 #          ./main.sh --no-color      disable ANSI colours
 #          ./main.sh --help | --version
 # =============================================================================
 
 if [[ -z "${BASH_VERSINFO:-}" ]] || (( BASH_VERSINFO[0] < 4 )); then
     echo "OS Lab Toolkit requires GNU Bash 4.0 or newer (associative arrays)." >&2
+    echo "macOS ships Bash 3.2. Install a newer one with:  brew install bash" >&2
+    echo "Or run the toolkit in Docker:  docker build -t os-lab-toolkit . && docker run -it --rm os-lab-toolkit" >&2
     exit 1
 fi
 
@@ -19,14 +25,19 @@ BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export BASE_DIR
 
 # ---------------------------------------------------------------- options ---
-START_MODULE=""
+START_MODULE=""; SEED=""; MD_FILE=""; STEP_MODE="${STEP_MODE:-0}"
 while (( $# )); do
     case "$1" in
         --no-color) export OSLAB_COLOR=0 ;;
         --module|-m) START_MODULE="${2:-}"; shift ;;
         --test|-t) exec bash "$BASE_DIR/tests/run_tests.sh" ;;
+        --step|-s) STEP_MODE=1 ;;
+        --no-formulas) export OSLAB_FORMULAS=0 ;;
+        --seed) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "--seed expects a number" >&2; exit 2; }
+                SEED="$2"; shift ;;
+        --to-markdown) MD_FILE="${2:-}"; shift ;;
         --version|-v) source "$BASE_DIR/config/project.conf"; echo "$APP_NAME v$APP_VERSION"; exit 0 ;;
-        --help|-h) sed -n '3,10p' "$0" | sed 's/^#  \{0,1\}//'; exit 0 ;;
+        --help|-h) sed -n '3,14p' "$0" | sed 's/^#  \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $1 (try --help)" >&2; exit 2 ;;
     esac
     shift
@@ -36,10 +47,15 @@ done
 source "$BASE_DIR/config/project.conf"
 source "$BASE_DIR/lib/utils.sh"
 source "$BASE_DIR/lib/history.sh"
-for m in cpu_scheduling memory_allocation page_replacement mft_mvt deadlock semaphore disk_scheduling; do
+for m in cpu_scheduling memory_allocation page_replacement mft_mvt deadlock semaphore disk_scheduling practice; do
     source "$BASE_DIR/modules/$m.sh" || { echo "Failed to load module $m" >&2; exit 1; }
 done
 mkdir -p "$BASE_DIR/logs"
+[[ -n "$SEED" ]] && RANDOM=$SEED
+if [[ -n "$MD_FILE" ]]; then
+    [[ -f "$MD_FILE" ]] || { echo "File not found: $MD_FILE" >&2; exit 2; }
+    report_to_markdown "$MD_FILE"; exit 0
+fi
 
 export OSLAB_ROOT_PID=$$
 trap 'echo "${C_DIM}[input ended - session closed]${C_RESET}" >&2; exit 0' TERM
@@ -65,7 +81,8 @@ about_project() {
 
   System     : $(uname -sr 2>/dev/null)  |  GNU Bash $BASH_VERSION
   Modules    : CPU Scheduling, Memory Allocation, Page Replacement, MFT/MVT,
-               Deadlock (RAG + Banker's), Semaphores, Disk Scheduling
+               Deadlock (RAG + Banker's), Semaphores, Disk Scheduling,
+               Practice Mode (quiz)
   History    : logs/history.log ($(history_count) records)
   Reports    : logs/reports/  (every module run is saved as a text report)
 EOF
@@ -84,6 +101,9 @@ main_menu() {
   10) Disk Scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK)
   11) Run benchmark verification (self-test against report test cases)
   12) Toggle colours (currently $( [[ -n $C_RESET ]] && echo ON || echo OFF ))
+  ${C_YELLOW}-- Learn --------------------------------------------------------------${C_RESET}
+  13) Practice mode: quiz yourself on random problems
+  14) Learning settings (step mode: $( [[ $STEP_MODE == 1 ]] && echo ON || echo OFF ), formulas: $( [[ $SHOW_FORMULAS == 1 ]] && echo ON || echo OFF ))
 EOF
 }
 
@@ -101,14 +121,16 @@ dispatch() {
         10) run_with_report disk disk_module ;;
         11) bash "$BASE_DIR/tests/run_tests.sh"; pause ;;
         12) if [[ -n $C_RESET ]]; then OSLAB_COLOR=0; else OSLAB_COLOR=1; fi; setup_colors ;;
+        13) run_with_report practice practice_module ;;
+        14) learning_settings ;;
     esac
 }
 
 if [[ -n "$START_MODULE" ]]; then
-    [[ "$START_MODULE" =~ ^([1-9]|1[0-2])$ ]] || { echo "--module expects 1-12" >&2; exit 2; }
+    [[ "$START_MODULE" =~ ^([1-9]|1[0-4])$ ]] || { echo "--module expects 1-14" >&2; exit 2; }
     dispatch "$START_MODULE"
 fi
 while true; do
     main_menu
-    dispatch "$(read_choice "Enter your choice [1-12]: " 1 12)"
+    dispatch "$(read_choice "Enter your choice [1-14]: " 1 14)"
 done

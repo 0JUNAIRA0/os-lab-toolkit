@@ -65,6 +65,7 @@ cpu_fcfs() {
     order=$(for (( i = 0; i < CPU_N; i++ )); do echo "${CPU_AT[i]} $i"; done | sort -n -k1,1 -k2,2 | awk '{print $2}')
     for i in $order; do
         (( t < CPU_AT[i] )) && { gantt_add IDLE "$t" "${CPU_AT[i]}"; t=${CPU_AT[i]}; }
+        step_note "t=$t: ${CPU_PID[i]} is next in arrival order (AT=${CPU_AT[i]}), so it runs for its whole burst BT=${CPU_BT[i]} and finishes at t=$(( t + CPU_BT[i] ))."
         CPU_RT_FIRST[i]=$t
         gantt_add "${CPU_PID[i]}" "$t" $(( t + CPU_BT[i] ))
         t=$(( t + CPU_BT[i] )); CPU_CT[i]=$t; CPU_DONE[i]=1
@@ -87,6 +88,14 @@ _cpu_nonpreemptive() {
         if (( best < 0 )); then
             local na; na=$(_cpu_next_arrival); gantt_add IDLE "$t" "$na"; t=$na; continue
         fi
+        if step_on; then
+            local rl="" k kk; [[ $mode == sjf ]] && kk="burst" || kk="priority"
+            for (( k = 0; k < CPU_N; k++ )); do
+                (( CPU_DONE[k] || CPU_AT[k] > t )) && continue
+                if [[ $mode == sjf ]]; then rl+="${CPU_PID[k]}(BT=${CPU_BT[k]}) "; else rl+="${CPU_PID[k]}(PR=${CPU_PR[k]}) "; fi
+            done
+            step_note "t=$t: ready queue = $rl-> ${CPU_PID[best]} wins (smallest $kk; ties go to the earlier arrival). It runs to completion at t=$(( t + CPU_BT[best] ))."
+        fi
         CPU_RT_FIRST[best]=$t
         gantt_add "${CPU_PID[best]}" "$t" $(( t + CPU_BT[best] ))
         t=$(( t + CPU_BT[best] )); CPU_CT[best]=$t; CPU_DONE[best]=1; done=$(( done + 1 ))
@@ -98,7 +107,7 @@ cpu_priority() { _cpu_nonpreemptive pri; }
 # Preemptive, unit-time stepping: key = remaining time (SRTF) or priority
 _cpu_preemptive() {
     local mode="$1"; _cpu_init_run
-    local t=0 done=0 i best
+    local t=0 done=0 i best last=-1
     while (( done < CPU_N )); do
         best=-1
         for (( i = 0; i < CPU_N; i++ )); do
@@ -112,6 +121,14 @@ _cpu_preemptive() {
             local na; na=$(_cpu_next_arrival); gantt_add IDLE "$t" "$na"; t=$na; continue
         fi
         (( CPU_RT_FIRST[best] < 0 )) && CPU_RT_FIRST[best]=$t
+        if (( best != last )); then
+            if [[ $mode == srtf ]]; then
+                step_note "t=$t: CPU goes to ${CPU_PID[best]} (remaining time ${CPU_REM[best]} is the smallest among arrived processes)$( (( last >= 0 )) && echo " - preempting ${CPU_PID[last]}" )."
+            else
+                step_note "t=$t: CPU goes to ${CPU_PID[best]} (priority ${CPU_PR[best]} is the best among arrived processes)$( (( last >= 0 )) && echo " - preempting ${CPU_PID[last]}" )."
+            fi
+            last=$best
+        fi
         gantt_add "${CPU_PID[best]}" "$t" $(( t + 1 ))
         t=$(( t + 1 )); CPU_REM[best]=$(( CPU_REM[best] - 1 ))
         if (( CPU_REM[best] == 0 )); then CPU_CT[best]=$t; CPU_DONE[best]=1; done=$(( done + 1 )); fi
@@ -139,18 +156,28 @@ cpu_rr() {
         (( CPU_RT_FIRST[cur] < 0 )) && CPU_RT_FIRST[cur]=$t
         local run=$(( CPU_REM[cur] < CPU_Q ? CPU_REM[cur] : CPU_Q ))
         gantt_add "${CPU_PID[cur]}" "$t" $(( t + run ))
+        local t0=$t
         t=$(( t + run )); CPU_REM[cur]=$(( CPU_REM[cur] - run ))
         _rr_enqueue_arrivals                     # new arrivals go before the preempted one
+        if step_on; then
+            local why="uses its full quantum Q=$CPU_Q and goes to the back of the queue (remaining ${CPU_REM[cur]})"
+            (( CPU_REM[cur] == 0 )) && why="needs only $run unit(s) and finishes at t=$t"
+            local qs="" k; for k in "${queue[@]}" ; do qs+="${CPU_PID[k]} "; done
+            (( CPU_REM[cur] > 0 )) && qs+="${CPU_PID[cur]} "
+            step_note "t=$t0..$t: ${CPU_PID[cur]} runs, then $why. Queue now: [${qs% }]"
+        fi
         if (( CPU_REM[cur] > 0 )); then queue+=("$cur")
         else CPU_CT[cur]=$t; CPU_DONE[cur]=1; done=$(( done + 1 )); fi
     done
 }
 
 cpu_run_algo() { # index 0..5
+    step_begin "${CPU_ALGOS[$1]}"
     case "$1" in
         0) cpu_fcfs ;; 1) cpu_sjf ;; 2) cpu_priority ;; 3) cpu_rr ;;
         4) cpu_srtf ;; 5) cpu_priority_pre ;;
     esac
+    step_end
     # metrics
     local i tat=0 wt=0 rt=0 busy=0 maxct=0 minat=-1
     CPU_TAT=(); CPU_WT=(); CPU_RESP=()
@@ -197,15 +224,29 @@ cpu_print_result() { # algo index
     echo "  Average Waiting Time    : ${C_GREEN}${CPU_AVG_WT}${C_RESET}"
     echo "  Average Response Time   : ${CPU_AVG_RT}"
     echo "  CPU Utilisation         : ${CPU_UTIL}%   Throughput: ${CPU_THROUGHPUT} proc/unit   Context switches: ${CPU_SWITCHES}"
+    if formulas_on; then
+        echo; echo "  ${C_BOLD}Worked formulas${C_RESET}  (TAT = CT - AT,  WT = TAT - BT,  RT = first start - AT)"
+        for (( i = 0; i < CPU_N; i++ )); do
+            printf '    %-3s TAT = %s - %s = %s    WT = %s - %s = %s    RT = %s - %s = %s\n' "${CPU_PID[i]}" \
+                "${CPU_CT[i]}" "${CPU_AT[i]}" "${CPU_TAT[i]}" "${CPU_TAT[i]}" "${CPU_BT[i]}" "${CPU_WT[i]}" \
+                "${CPU_RT_FIRST[i]}" "${CPU_AT[i]}" "${CPU_RESP[i]}"
+        done
+        local sw="" st="" sep=""
+        for (( i = 0; i < CPU_N; i++ )); do sw+="$sep${CPU_WT[i]}"; st+="$sep${CPU_TAT[i]}"; sep="+"; done
+        echo "    Avg TAT = ($st) / $CPU_N = $CPU_AVG_TAT"
+        echo "    Avg WT  = ($sw) / $CPU_N = $CPU_AVG_WT"
+    fi
     log_history "CPU Scheduling" "${CPU_ALGOS[$a]}" "n=$CPU_N avgTAT=$CPU_AVG_TAT avgWT=$CPU_AVG_WT avgRT=$CPU_AVG_RT$( (( a == 3 )) && echo " Q=$CPU_Q")"
 }
 
 cpu_compare_all() {
     local -a TATS=() WTS=() RTS=()
     local a
+    STEP_SUPPRESS=1
     for a in 0 1 2 3 4 5; do
         cpu_run_algo "$a"; TATS[a]=$CPU_AVG_TAT; WTS[a]=$CPU_AVG_WT; RTS[a]=$CPU_AVG_RT
     done
+    STEP_SUPPRESS=0
     section "Comparison of all algorithms on the same workload (RR Q = $CPU_Q)"
     local -a W=(26 8 8 8)
     table_sep "${W[@]}"; table_row "${W[@]}" -- "Algorithm" "Avg TAT" "Avg WT" "Avg RT"; table_sep "${W[@]}"
@@ -216,6 +257,9 @@ cpu_compare_all() {
     for a in 0 1 2 3 4 5; do awk -v x="${WTS[a]}" -v y="$maxwt" 'BEGIN{exit !(x>y)}' && maxwt=${WTS[a]}; done
     echo; echo "  Average Waiting Time chart:"
     for a in 0 1 2 3 4 5; do printf '  %-26s %6s %s\n' "${CPU_ALGOS[a]}" "${WTS[a]}" "${C_CYAN}$(bar "${WTS[a]}" "$maxwt" 30)${C_RESET}"; done
+    echo; echo "  ${C_BOLD}Ranking by average waiting time${C_RESET} (1 = best):"
+    local -a rows=(); for a in 0 1 2 3 4 5; do rows+=("${CPU_ALGOS[a]}|${WTS[a]}"); done
+    rank_print ascending "${rows[@]}"
     echo; success "  Best (lowest average waiting time): ${CPU_ALGOS[best]}"
     log_history "CPU Scheduling" "Compare All" "n=$CPU_N best=${CPU_ALGOS[best]} avgWT=${WTS[best]}"
 }

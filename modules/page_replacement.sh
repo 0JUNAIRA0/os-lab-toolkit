@@ -22,42 +22,51 @@ pg_simulate() {
     local -A last_used=() freq=() loaded=()
     local ptr=0 step faults=0 hits=0 k=${#PG_REFS[@]}
     PG_TRACE=()
+    [[ -n "$quiet" ]] && local STEP_SUPPRESS=1
+    step_begin "${PG_ALGOS[algo]} with $f frame(s)"
     local i
     for (( i = 0; i < f; i++ )); do frames[i]=-1; refbit[i]=0; done
     for (( step = 0; step < k; step++ )); do
-        local p=${PG_REFS[step]} hit=-1 victim=-1 evicted="-"
+        local p=${PG_REFS[step]} hit=-1 victim=-1 evicted="-" why=""
         for (( i = 0; i < f; i++ )); do (( frames[i] == p )) && { hit=$i; break; }; done
         if (( hit >= 0 )); then
             hits=$(( hits + 1 )); refbit[hit]=1
+            why="page $p is already in a frame, so it is a HIT"
         else
             faults=$(( faults + 1 ))
             for (( i = 0; i < f; i++ )); do (( frames[i] == -1 )) && { victim=$i; break; }; done
             if (( victim < 0 )); then
                 case $algo in
-                    0) victim=$ptr; ptr=$(( (ptr + 1) % f )) ;;
+                    0) victim=$ptr; why="oldest page in memory (FIFO)"; ptr=$(( (ptr + 1) % f )) ;;
                     1) victim=0; for (( i = 1; i < f; i++ )); do
-                           (( last_used[${frames[i]}] < last_used[${frames[victim]}] )) && victim=$i; done ;;
+                           (( last_used[${frames[i]}] < last_used[${frames[victim]}] )) && victim=$i; done
+                       why="least recently used (last used at step $(( ${last_used[${frames[victim]}]} + 1 )))" ;;
                     2) local far=-1 j nxt
                        for (( i = 0; i < f; i++ )); do
                            nxt=999999
                            for (( j = step + 1; j < k; j++ )); do (( PG_REFS[j] == frames[i] )) && { nxt=$j; break; }; done
                            (( nxt > far )) && { far=$nxt; victim=$i; }
-                       done ;;
+                       done
+                       why="not needed again for the longest time" ;;
                     3) while (( refbit[ptr] == 1 )); do refbit[ptr]=0; ptr=$(( (ptr + 1) % f )); done
-                       victim=$ptr; ptr=$(( (ptr + 1) % f )) ;;
+                       victim=$ptr; why="reference bit was 0 when the clock hand reached it"; ptr=$(( (ptr + 1) % f )) ;;
                     4) victim=0; for (( i = 1; i < f; i++ )); do
                            local pf=${frames[i]} pv=${frames[victim]}
                            if (( freq[$pf] < freq[$pv] || (freq[$pf] == freq[$pv] && loaded[$pf] < loaded[$pv]) )); then victim=$i; fi
-                       done ;;
+                       done
+                       why="lowest use count (${freq[${frames[victim]}]})" ;;
                 esac
                 evicted=${frames[victim]}
                 unset "freq[$evicted]"
-            elif (( algo == 0 || algo == 3 )); then
-                ptr=$(( (victim + 1) % f ))
+                why="FAULT: page $p is not in memory; evict page $evicted ($why)"
+            else
+                why="FAULT: page $p is not in memory; a frame is still empty, so no eviction is needed"
+                (( algo == 0 || algo == 3 )) && ptr=$(( (victim + 1) % f ))
             fi
             frames[victim]=$p; refbit[victim]=1; loaded[$p]=$step; freq[$p]=0
         fi
         last_used[$p]=$step; freq[$p]=$(( ${freq[$p]:-0} + 1 ))
+        step_note "Reference $(( step + 1 )) = page $p: $why."
         if [[ -z "$quiet" ]]; then
             local fs="" x
             for x in "${frames[@]}"; do if (( x < 0 )); then fs+="  -"; else fs+=$(printf '%3s' "$x"); fi; done
@@ -65,6 +74,7 @@ pg_simulate() {
         fi
     done
     PG_FAULTS=$faults; PG_HITS=$hits
+    step_end
 }
 
 pg_print_result() {
@@ -82,8 +92,13 @@ pg_print_result() {
     table_sep "${W[@]}"
     local fr hr_; fr=$(calc_ratio "$PG_FAULTS" "$k"); hr_=$(calc_ratio "$PG_HITS" "$k")
     echo "  Total references (k) : $k"
-    echo "  Page Faults (F)      : ${C_RED}$PG_FAULTS${C_RESET}   Fault Ratio = $fr"
-    echo "  Page Hits   (H)      : ${C_GREEN}$PG_HITS${C_RESET}   Hit Ratio   = $hr_"
+    if formulas_on; then
+        echo "  Page Faults (F)      : ${C_RED}$PG_FAULTS${C_RESET}   Fault Ratio = F/k = $PG_FAULTS/$k = $fr"
+        echo "  Page Hits   (H)      : ${C_GREEN}$PG_HITS${C_RESET}   Hit Ratio   = H/k = $PG_HITS/$k = $hr_"
+    else
+        echo "  Page Faults (F)      : ${C_RED}$PG_FAULTS${C_RESET}   Fault Ratio = $fr"
+        echo "  Page Hits   (H)      : ${C_GREEN}$PG_HITS${C_RESET}   Hit Ratio   = $hr_"
+    fi
     log_history "Page Replacement" "${PG_ALGOS[algo]}" "frames=$PG_FRAMES k=$k faults=$PG_FAULTS hits=$PG_HITS faultRatio=$fr"
 }
 
@@ -99,6 +114,9 @@ pg_compare_all() {
         if (( a != 2 && PG_FAULTS < bf )); then bf=$PG_FAULTS; best=$a; fi
     done
     table_sep "${W[@]}"
+    echo; echo "  ${C_BOLD}Ranking by page faults${C_RESET} (1 = fewest):"
+    local -a rows=(); for a in 0 1 2 3 4; do pg_simulate "$a" "$PG_FRAMES" quiet; rows+=("${PG_ALGOS[a]}|$PG_FAULTS"); done
+    rank_print ascending "${rows[@]}"; echo
     echo "  Optimal is the theoretical lower bound. Best practical algorithm here: ${C_GREEN}${PG_ALGOS[best]}${C_RESET}"
     log_history "Page Replacement" "Compare All" "frames=$PG_FRAMES best-practical=${PG_ALGOS[best]} faults=$bf"
 }

@@ -145,3 +145,11 @@ The requests are split into `lower` and `upper` relative to the head. Each algor
 1. Create `modules/new_topic.sh` with algorithm functions and a `new_topic_module` menu function.
 2. Add it to the `source` loop in `main.sh` and add a menu option in `main_menu` / `dispatch`.
 3. Call `log_history` after each run, and add checks to `tests/run_tests.sh`.
+
+## Learning layer (v2.1)
+
+* **Step mode** is implemented in `lib/utils.sh` with `step_begin`, `step_note` and `step_end`. Algorithms call `step_note` at each decision. `step_note` does nothing unless `STEP_MODE=1` and `STEP_SUPPRESS` is not 1. Compare All and quiet runs set `STEP_SUPPRESS=1`, so only single runs pause. A `q` answer turns step mode off for that run only (`step_end` restores it).
+* **Worked formulas** are printed by `cpu_print_result` and `pg_print_result` when `SHOW_FORMULAS=1`.
+* **Practice mode** (`modules/practice.sh`) generates a random problem, runs the same algorithm functions the menus use, and compares the student's answer with the result (numeric tolerance 0.01). `OSLAB_NO_LOG=1` stops `log_history` from recording practice runs. `--seed N` assigns `RANDOM=N` so problems repeat.
+* **Rankings** use `rank_print` in `lib/utils.sh`: it sorts `name|value` pairs and prints a numbered list.
+* **Markdown export** is `report_to_markdown` in `lib/history.sh`, an awk state machine that turns `|` rows into Markdown tables, indented Gantt lines into fenced code blocks and `>> Title` into `### Title`.
