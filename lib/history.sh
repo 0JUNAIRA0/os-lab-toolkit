@@ -78,9 +78,27 @@ show_history() {
 
 _OSLAB_RAW_REPORT=""
 _OSLAB_OUT_REPORT=""
+_OSLAB_TEE_PID=""
+
+_stop_report_tee() {
+    if [[ -n "${_OSLAB_SYNC_OUT_FD:-}" ]]; then
+        eval "exec ${_OSLAB_SYNC_OUT_FD}>&-" 2>/dev/null || true
+        _OSLAB_SYNC_OUT_FD=""
+    fi
+    if [[ -n "${_OSLAB_SYNC_ACK_FD:-}" ]]; then
+        eval "exec ${_OSLAB_SYNC_ACK_FD}<&-" 2>/dev/null || true
+        _OSLAB_SYNC_ACK_FD=""
+    fi
+    if [[ -n "${_OSLAB_TEE_PID:-}" ]]; then
+        wait "$_OSLAB_TEE_PID" 2>/dev/null || true
+        _OSLAB_TEE_PID=""
+    fi
+    exec 7>&- 2>/dev/null || true
+}
 
 # Strip ANSI escapes from raw module capture into the final report file.
 _finalize_report() {
+    _stop_report_tee
     local raw="$_OSLAB_RAW_REPORT" file="$_OSLAB_OUT_REPORT"
     _OSLAB_RAW_REPORT=""
     _OSLAB_OUT_REPORT=""
@@ -100,6 +118,8 @@ _finalize_report() {
 }
 
 # Run a module function, mirror its stdout into a timestamped report file.
+# Uses a coproc with a NUL sync barrier so stdout is always flushed before
+# interactive prompts write to stderr.
 run_with_report() { # run_with_report slug function
     local slug="$1" fn="$2"
     mkdir -p "$REPORT_DIR"
@@ -107,7 +127,29 @@ run_with_report() { # run_with_report slug function
     local raw="$REPORT_DIR/.tmp_${slug}_$$.raw"
     _OSLAB_RAW_REPORT="$raw"
     _OSLAB_OUT_REPORT="$file"
-    ( export OSLAB_MOD_PID=$BASHPID; trap 'exit 0' TERM; "$fn" ) | tee "$raw"
+    : > "$raw"
+    exec 7>&1
+    coproc _OSLAB_TEE {
+        trap '' INT TERM
+        local chunk rc
+        while true; do
+            IFS= read -r -d '' chunk
+            rc=$?
+            if [[ -n "$chunk" ]]; then
+                printf '%s' "$chunk" >&7
+                printf '%s' "$chunk" >> "$raw"
+            fi
+            if (( rc == 0 )); then
+                printf '\n'
+            else
+                break
+            fi
+        done
+    }
+    eval "exec 8>&${_OSLAB_TEE[1]} 9<&${_OSLAB_TEE[0]} ${_OSLAB_TEE[1]}>&- ${_OSLAB_TEE[0]}<&-"
+    _OSLAB_SYNC_OUT_FD=8
+    _OSLAB_SYNC_ACK_FD=9
+    ( export OSLAB_MOD_PID=$BASHPID _OSLAB_SYNC_OUT_FD=8 _OSLAB_SYNC_ACK_FD=9; trap 'exit 0' TERM; "$fn" ) >&8 7>&-
     _finalize_report || true
 }
 

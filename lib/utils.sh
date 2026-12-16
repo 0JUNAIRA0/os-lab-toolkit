@@ -21,7 +21,7 @@ setup_colors
 info()    { printf '%s\n' "${C_CYAN}$*${C_RESET}"; }
 success() { printf '%s\n' "${C_GREEN}$*${C_RESET}"; }
 warn()    { printf '%s\n' "${C_YELLOW}$*${C_RESET}"; }
-error()   { printf '%s\n' "${C_RED}$*${C_RESET}" >&2; }
+error()   { _report_sync; printf '%s\n' "${C_RED}$*${C_RESET}" >&2; }
 alert()   { printf '%s\n' "${C_RED}${C_BOLD}$*${C_RESET}"; }   # result shown on stdout (kept in reports)
 
 hr() { # hr [char] [width]
@@ -63,7 +63,17 @@ _oslab_abort() {
     exit 0
 }
 
+# Flush buffered report-pipe stdout before writing interactive prompts to stderr.
+_report_sync() {
+    if [[ -n "${_OSLAB_SYNC_OUT_FD:-}" && -n "${_OSLAB_SYNC_ACK_FD:-}" ]]; then
+        printf '\0' >&"$_OSLAB_SYNC_OUT_FD" 2>/dev/null || return 0
+        local _ack
+        IFS= read -r -t 2 -u "$_OSLAB_SYNC_ACK_FD" _ack 2>/dev/null || true
+    fi
+}
+
 _read_line() { # _read_line "prompt" -> sets REPLY_LINE
+    _report_sync
     REPLY_LINE=""
     if [[ -t 0 ]]; then
         read -rep "$1" REPLY_LINE || _oslab_abort
@@ -157,6 +167,7 @@ read_yes_no() { # returns 0 for yes
 
 pause() {
     [[ "${OSLAB_NO_PAUSE:-0}" == "1" ]] && return 0
+    _report_sync
     if [[ -t 0 ]]; then
         read -rsp "${C_DIM}Press Enter to continue...${C_RESET}" _ || true; echo
     else
@@ -267,6 +278,7 @@ step_note() {
     step_on || return 0
     printf '  %s\n' "${C_YELLOW}»${C_RESET} $*"
     [[ "${OSLAB_NO_PAUSE:-0}" == "1" ]] && return 0
+    _report_sync
     local ans=""
     if [[ -t 0 ]]; then IFS= read -rs -p "    ${C_DIM}[Enter = next, q = skip]${C_RESET} " ans || ans=q; echo
     else IFS= read -r ans || ans=q; fi

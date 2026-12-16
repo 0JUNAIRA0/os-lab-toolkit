@@ -210,6 +210,8 @@ out=$(printf '13\n1\n0\n6\n9\n' | OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" 
 check "Practice session via menu scores one question" "1" "$(grep -cE 'Score: [01]/1' <<< "$out")"
 check "Practice session shows a worked solution" "1" "$(grep -c 'Worked solution' <<< "$out")"
 check "Practice session leaves history untouched" "$lines_before" "$(wc -l < "$HISTORY_FILE")"
+out=$(printf '4\n1000\n200\n1\n100\n4\n9\n' | run_main)
+check "Module 4 banner prints before prompt" "1" "$(awk '/Module 4 : MFT/{b=NR} /Total memory size/{p=NR} END{print (b>0 && p>b)?1:0}' <<< "$out")"
 out=$(printf '1\n3\n' | run_main); rc=$?
 check "Exhausted input ends the program cleanly (exit 0, no hang)" "0" "$rc"
 check "History log records every simulation" "1" "$( [[ $(wc -l < "$HISTORY_FILE") -ge 5 ]] && echo 1 || echo 0)"
