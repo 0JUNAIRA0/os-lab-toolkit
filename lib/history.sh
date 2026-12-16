@@ -15,7 +15,7 @@ log_history() { # log_history "Module" "Algorithm" "summary"
     printf '%s | %-18s | %-22s | %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" "$2" "$3" >> "$HISTORY_FILE"
 }
 
-history_count() { [[ -f "$HISTORY_FILE" ]] && wc -l < "$HISTORY_FILE" || echo 0; }
+history_count() { [[ -f "$HISTORY_FILE" ]] && wc -l < "$HISTORY_FILE" | tr -d ' ' || echo 0; }
 
 show_history() {
     while true; do
@@ -76,18 +76,39 @@ show_history() {
     done
 }
 
+_OSLAB_RAW_REPORT=""
+_OSLAB_OUT_REPORT=""
+
+# Strip ANSI escapes from raw module capture into the final report file.
+_finalize_report() {
+    local raw="$_OSLAB_RAW_REPORT" file="$_OSLAB_OUT_REPORT"
+    _OSLAB_RAW_REPORT=""
+    _OSLAB_OUT_REPORT=""
+    [[ -n "$raw" && -n "$file" ]] || return 1
+    if [[ -s "$raw" ]]; then
+        strip_ansi < "$raw" > "$file"
+        rm -f "$raw"
+        if [[ -s "$file" ]]; then
+            echo "${C_DIM}Report saved: ${file#$BASE_DIR/}${C_RESET}"
+            return 0
+        fi
+        rm -f "$file"
+    else
+        rm -f "$raw"
+    fi
+    return 1
+}
+
 # Run a module function, mirror its stdout into a timestamped report file.
 run_with_report() { # run_with_report slug function
     local slug="$1" fn="$2"
     mkdir -p "$REPORT_DIR"
     local file="$REPORT_DIR/$(date +%Y%m%d_%H%M%S)_${slug}.txt"
-    ( trap - TERM; "$fn" ) | tee >(strip_ansi > "$file")
-    sleep 0.05
-    if [[ -s "$file" ]]; then
-        echo "${C_DIM}Report saved: ${file#$BASE_DIR/}${C_RESET}"
-    else
-        rm -f "$file"
-    fi
+    local raw="$REPORT_DIR/.tmp_${slug}_$$.raw"
+    _OSLAB_RAW_REPORT="$raw"
+    _OSLAB_OUT_REPORT="$file"
+    ( export OSLAB_MOD_PID=$BASHPID; trap 'exit 0' TERM; "$fn" ) | tee "$raw"
+    _finalize_report || true
 }
 
 # Convert a saved plain-text report into Markdown:

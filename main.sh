@@ -58,8 +58,8 @@ if [[ -n "$MD_FILE" ]]; then
 fi
 
 export OSLAB_ROOT_PID=$$
-trap 'echo "${C_DIM}[input ended - session closed]${C_RESET}" >&2; exit 0' TERM
-trap 'echo; echo "${C_YELLOW}Interrupted - returning cleanly. Goodbye!${C_RESET}"; exit 130' INT
+trap '_finalize_report >&2 || true; echo "${C_DIM}[input ended - session closed]${C_RESET}" >&2; exit 0' TERM
+trap '_finalize_report || true; echo; echo "${C_YELLOW}Interrupted - returning cleanly. Goodbye!${C_RESET}"; exit 130' INT
 
 about_project() {
     banner "About Project"

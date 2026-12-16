@@ -55,6 +55,9 @@ _oslab_abort() {
             pids+=("$p"); p=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')
         done
         kill -TERM "$OSLAB_ROOT_PID" 2>/dev/null          # main.sh exits via its trap
+        if [[ -n "${OSLAB_MOD_PID:-}" && "$OSLAB_MOD_PID" != "$BASHPID" ]]; then
+            kill -TERM "$OSLAB_MOD_PID" 2>/dev/null
+        fi
         (( ${#pids[@]} > 1 )) && kill -KILL "${pids[@]:1}" 2>/dev/null   # intermediate module shells
     fi
     exit 0
@@ -242,7 +245,7 @@ bar() {
     printf '%s' "${s// /#}"
 }
 
-strip_ansi() { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
+strip_ansi() { sed -E $'s/\x1b\\[[0-9;]*[A-Za-z]//g'; }
 
 # ============================================================================
 #  Learning helpers (v2.1): step mode, worked formulas, ranking

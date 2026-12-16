@@ -147,7 +147,7 @@ bad=0
 for seed in 1 2 3 4 5 6 7 8 9 10; do
     out=$(RANDOM=$seed; practice_memory <<< "99" 2>&1 | strip_ansi)
     ans=$(grep -o 'correct answer is [0-9]*' <<< "$out" | grep -o '[0-9]*$')
-    nproc=$(grep 'Processes (KB)' <<< "$out" | sed 's/(P1.*//; s/.*: *//' | wc -w)
+    nproc=$(grep 'Processes (KB)' <<< "$out" | sed 's/(P1.*//; s/.*: *//' | awk '{print NF}')
     row=$(grep "^| P$nproc " <<< "$out")
     if [[ "$ans" == 0 ]]; then [[ "$row" == *Unallocated* ]] || bad=$((bad+1))
     else [[ "$row" == *"| B$ans "* ]] || bad=$((bad+1)); fi
@@ -174,7 +174,27 @@ check "Markdown export: code fences are balanced" "0" "$(( $(grep -c '^```' <<< 
 check "CLI --to-markdown prints the same heading" "1" "$(bash "$BASE_DIR/main.sh" --to-markdown "$TMP_LOG_DIR/r.txt" | grep -c '^### Round Robin')"
 
 section "End-to-end menu sessions and input sanitisation"
-run_main() { OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" REPORT_DIR="$REPORT_DIR" OSLAB_COLOR=0 timeout 20 bash "$BASE_DIR/main.sh" --no-color 2>&1; }
+run_timeout() {
+    local secs="$1"; shift
+    if command -v timeout >/dev/null 2>&1; then
+        timeout "$secs" "$@"
+    elif command -v gtimeout >/dev/null 2>&1; then
+        gtimeout "$secs" "$@"
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -c '
+import subprocess, sys
+t = int(sys.argv[1])
+try:
+    p = subprocess.run(sys.argv[2:], timeout=t)
+    sys.exit(p.returncode)
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+' "$secs" "$@"
+    else
+        "$@"
+    fi
+}
+run_main() { OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" REPORT_DIR="$REPORT_DIR" OSLAB_COLOR=0 run_timeout 20 bash "$BASE_DIR/main.sh" --no-color 2>&1; }
 out=$(printf 'abc\n-5\n0\n1\n3\n1\n8\n9\n' | run_main)
 check "Invalid menu input re-prompts (abc, -5, 0)" "3" "$(grep -c 'Invalid choice' <<< "$out")"
 check "FCFS run through menu shows avg TAT 12.75" "1" "$(grep -c 'Average Turnaround Time : 12.75' <<< "$out")"
@@ -186,7 +206,7 @@ check "Deadlock reported via menu" "1" "$(grep -c 'DEADLOCK DETECTED' <<< "$out"
 out=$(printf '14\n1\n3\n9\n' | run_main)
 check "Learning settings toggle step mode ON" "1" "$(grep -c 'Step mode      : ON' <<< "$out")"
 lines_before=$(wc -l < "$HISTORY_FILE")
-out=$(printf '13\n1\n0\n6\n9\n' | OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" REPORT_DIR="$REPORT_DIR" timeout 20 bash "$BASE_DIR/main.sh" --no-color --seed 3 2>&1)
+out=$(printf '13\n1\n0\n6\n9\n' | OSLAB_NO_PAUSE=1 HISTORY_FILE="$HISTORY_FILE" REPORT_DIR="$REPORT_DIR" run_timeout 20 bash "$BASE_DIR/main.sh" --no-color --seed 3 2>&1)
 check "Practice session via menu scores one question" "1" "$(grep -cE 'Score: [01]/1' <<< "$out")"
 check "Practice session shows a worked solution" "1" "$(grep -c 'Worked solution' <<< "$out")"
 check "Practice session leaves history untouched" "$lines_before" "$(wc -l < "$HISTORY_FILE")"
